@@ -1,7 +1,9 @@
 {
   "name": "@website-tour/controller",
   "version": "0.1.0",
-  "private": true,
+  "scripts": {
+    "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,8 +22,5 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
-  },
-  "scripts": {
-    "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
   }
 }

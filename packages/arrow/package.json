@@ -1,7 +1,11 @@
 {
   "name": "@website-tour/arrow",
   "version": "0.1.0",
-  "private": true,
+  "dependencies": {
+    "@website-tour/animation": "workspace:*",
+    "@website-tour/geometry": "workspace:*",
+    "@website-tour/shared": "workspace:*"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -23,10 +27,5 @@
   },
   "scripts": {
     "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
-  },
-  "dependencies": {
-    "@website-tour/animation": "workspace:*",
-    "@website-tour/geometry": "workspace:*",
-    "@website-tour/shared": "workspace:*"
   }
 }

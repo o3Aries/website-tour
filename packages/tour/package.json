@@ -1,7 +1,15 @@
 {
   "name": "@website-tour/core",
   "version": "0.1.0",
-  "private": true,
+  "dependencies": {
+    "@website-tour/arrow": "workspace:*",
+    "@website-tour/controller": "workspace:*",
+    "@website-tour/mask": "workspace:*",
+    "@website-tour/observer": "workspace:*",
+    "@website-tour/popover": "workspace:*",
+    "@website-tour/position": "workspace:*",
+    "@website-tour/scroller": "workspace:*"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -23,14 +31,5 @@
   },
   "scripts": {
     "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
-  },
-  "dependencies": {
-    "@website-tour/arrow": "workspace:*",
-    "@website-tour/controller": "workspace:*",
-    "@website-tour/mask": "workspace:*",
-    "@website-tour/observer": "workspace:*",
-    "@website-tour/popover": "workspace:*",
-    "@website-tour/position": "workspace:*",
-    "@website-tour/scroller": "workspace:*"
   }
 }
