@@ -1,170 +1,204 @@
-# Website Tour 使用指南
+# @o3aries/website-tour
 
-先在根目录运行 `pnpm dev`，打开[引导实验室](http://127.0.0.1:5173/tour.html)。右侧的小图通过独立的 `createArrow` 预览样式。展开「提示框与高亮框动画」调节延迟和时长，时间条会同步变化。点击「开始引导」或下方任一步骤体验效果。
+给网页添加分步引导。用一个选择器高亮目标，允许用户在指定步骤直接操作页面，再用居中提示结束导览。内置平滑滚动、自动定位和可自定义的 SVG 箭头。
 
-## 在原生页面使用
+原生 JavaScript 和 TypeScript 项目都可以使用。提供 ESM 入口与类型声明，无需 UI 框架或额外的 CSS 文件。可在 [GitHub 仓库](https://github.com/o3Aries/website-tour) 查看源码和本地演示说明。
 
-运行 `pnpm build:tour` 后，复制 `packages/tour/dist/index.js` 到网站中，下面假设将它命名为 `website-tour.js`。ESM 文件已包含几何计算和默认样式。使用 HTTP 服务打开 HTML。
+## 快速开始
+
+在 Website Tour 工作区内可以直接导入。发布到 npm 后，在使用 Vite 等构建工具的项目中运行以下命令。
+
+```sh
+npm install @o3aries/website-tour
+```
+
+假设页面上有一个标题输入框和一个导出按钮。
 
 ```html
-<button id="help">使用说明</button>
-<input id="name" placeholder="作品名称">
-<button id="save">保存</button>
-
-<script type="module">
-  import { createTour } from './website-tour.js'
-
-  const tour = createTour({
-    steps: [
-      { target: '#name', title: '命名作品', content: '试着在这里输入一个名字。', mask: { allowInteraction: true } },
-      { target: '#save', title: '保存作品', placement: 'bottom' },
-      { title: '引导完成', content: '现在可以自由编辑了。', mask: { duration: 500 } },
-    ],
-    arrow: { color: '#ffda59', duration: 450 },
-    onEnd(reason) { console.log(reason) },
-  })
-
-  document.querySelector('#help').onclick = () => tour.start()
-</script>
+<button id="help">开始引导</button>
+<input id="name" aria-label="明信片标题" placeholder="山间来信">
+<button id="save" style="margin-left: 6rem">导出 SVG</button>
 ```
 
-在当前 pnpm 工作区中可以直接从 `@website-tour/tour` 导入。实例创建时不读取 DOM。放到框架里时，等目标挂载后调用 `start()`，组件卸载时调用 `destroy()`。当前包供本地工作区使用，尚未发布到 npm。
+在页面入口文件中创建导览，等元素挂载后绑定按钮。
 
-## 控制步骤
+```js
+import { createTour } from '@o3aries/website-tour'
 
-| 接口 | 行为 |
-| --- | --- |
-| `start(index = 0)` | 从指定下标进入，从 0 开始。重新调用会重建当前步骤 |
-| `next()`、`prev()`、`goTo(index)` | 已启动时切换，最后一步前进会完成，无效下标不生效 |
-| `index` | 当前下标，未运行时为 −1 |
-| `refresh()` | 立即重新测量和定位 |
-| `close()` | 移除当前引导，之后可再次启动 |
-| `destroy()` | 销毁实例，之后调用 start 无效 |
-
-`steps` 至少包含一步。每步需要 `title`，其余字段可选。
-
-- `target` 接受选择器、Element 或返回元素的函数。省略时显示居中气泡。指定的元素不存在、脱离文档或没有宽高时，引导结束并报告 `missing`。同一帧内节点被替换时，选择器和函数可以命中新节点。
-- `content` 接受纯文本或返回新 HTMLElement 的函数。字符串不会解析为 HTML。复杂交互可替换整个气泡。
-- `placement` 接受 top、bottom、left、right，默认 bottom。首选边放不下时会尝试其他边，再缩小间距。默认气泡宽度最多 336 px，内容过长时内部可滚动。
-- `padding` 控制高亮向目标外扩的距离，默认 6 px。`gap` 控制高亮和气泡之间的间距，有箭头时默认 90 px，关闭箭头时默认 16 px。
-- `mask` 可设置 `color`、`ring`、`radius`、`allowInteraction`。默认阻止点击目标，设为 `true` 后可点击高亮区域并用 Tab 访问其中的控件。传入 `mask: false` 可关闭遮罩。
-- `popover` 控制提示框的淡入动画。可单独设置 `duration`、`delay` 和 `easing`，和高亮框的动画互相独立。
-- `accent` 设置主按钮颜色。
-- `scrollIntoView` 默认开启。高亮外已有 12 px 留白时保持原位。需要纵向滚动时尽量将目标居中，横向只滚动必要的距离。居中后放不下气泡时改用就近滚动。页面有固定顶栏时，可在滚动容器上设置 `scroll-padding-top` 预留顶栏高度。
-
-上述选项以及 `arrow` 支持全局和单步设置，单步优先。`popover`、`arrow`、`mask` 与 `scrollIntoView` 按字段合并。后三者还可以设为 false 关闭。
-
-滚动默认耗时 400 ms。两个有目标的步骤之间，高亮框从当前位置直接移向下一处。需要滚动时，先保留当前高亮框的位置和大小，暂时拦截点击。新目标进入可见区域后，提示框和高亮框分别开始计时，并跟随目标移动。滚动、提示框淡入和高亮过渡都完成后，才绘制箭头、恢复目标交互并触发 `onStep`。中途切步、关闭或销毁会取消旧动画。可以使用[滚动模块的选项](../scroller/README.md)，其中 `margin` 在高亮留白之外叠加。
-
-可见性检测使用 [observeEntry](../observer/src/index.ts)，会考虑嵌套滚动容器的裁剪。如果浏览器缺少 `IntersectionObserver`，或滚动结束前未收到进入通知，则在滚动结束后开始高亮过渡。
-
-```ts
-const guide = createTour({
-  scrollIntoView: { duration: 350, block: 'smart' },
+const tour = createTour({
   steps: [
-    { target: '#name', title: '名称' },
-    { target: '#save', title: '保存', scrollIntoView: { behavior: 'instant' } },
+    {
+      target: '#name',
+      title: '写下标题',
+      content: '点一下高亮区域，输入你想去的地方。',
+      mask: { allowInteraction: true },
+    },
+    {
+      target: '#save',
+      title: '导出明信片',
+      content: '以后可以从这里保存 SVG 文件。',
+    },
+    {
+      title: '准备好了',
+      content: '点击完成，回到编辑器。',
+    },
   ],
+  onEnd(reason) {
+    if (reason === 'complete') console.log('已看完引导')
+  },
 })
+
+document.querySelector('#help')?.addEventListener('click', () => tour.start())
 ```
 
-全局 `labels` 可覆盖 prev、next、finish、close 文案。`keyboard: false` 禁用方向键与 Esc 快捷键，默认在输入框中保留光标移动行为。`closeOnBackdrop: false` 禁用点击背景退出。`zIndex` 设置整个引导的层级。
+点击「开始引导」后，试着在高亮区域输入文字，再点两次「下一步」。最后一步省略了 `target`，高亮口会向屏幕中央收拢，只留下遮罩和居中的提示框。
 
-Tour 默认锁定背景滚动。引导期间可以滚动气泡内的长内容，切换步骤时仍会按 `scrollIntoView` 自动定位。退出时恢复页面原有的滚动样式，保留最后一次定位的位置。若希望用户能在引导期间滚动背景，在 `createTour` 的全局选项中设置 `lockScroll: false`。
-
-回调 `onStep(index, step)` 在步骤就绪后触发。过渡期间被跳过的步骤不会触发该回调。`onEnd(reason)` 在清理后触发，原因有 complete、close、missing、destroy。退出会取消动画帧、移除引导 DOM 与键盘监听，并尝试恢复进入前的焦点。
-
-## 提示框和高亮框的并行动画
-
-默认提示框立即开始淡入，耗时 160 ms。高亮框等待 60 ms，再用 320 ms 移动或展开。两段动画从目标可见时分别计时，各自的 `delay` 决定何时开始，`duration` 决定持续时间，`easing` 决定缓动曲线。
-
-省略 `target` 可显示居中提示，适合欢迎页和结束页。已有高亮会立即开始向视口中心收拢，默认耗时 480 ms。没有箭头，背景遮罩保留。设置 `mask: false` 会移除整层遮罩。
-
-```ts
-const guide = createTour({
-  popover: { duration: 160, delay: 0 },
-  mask: { duration: 360, delay: 80 },
-  steps: [
-    { target: '#name', title: '写下标题' },
-    { target: '#save', title: '保存作品', popover: { duration: 220 } },
-    // 最后一步让高亮先收拢一段距离，再淡入提示框。
-    { title: '引导完成', mask: { delay: 0, duration: 480 }, popover: { delay: 240 } },
-  ],
-})
-```
-
-设置 `duration: 0, delay: 0` 可以单独跳过某个动画。系统偏好减少动态效果时会跳过动画和延迟。单独使用气泡包时，`fadeInPopover(element, options, onFinish)` 返回取消函数。
-
-单独使用遮罩时，`update` 立即绘制，`transitionTo` 从当前画面开始过渡。两者都会取消未结束的过渡。`mask.current` 返回当前帧的高亮矩形，无高亮时返回 `null`。自定义遮罩也可以提供这个只读属性，让 Tour 在跨屏滚动时保留当前高亮。动画期间高亮口暂时拦截点击，到位后才按 `allowInteraction` 开放交互。
-
-```ts
-import { createMask } from '@website-tour/mask'
-
-const mask = createMask(document.body)
-mask.update({ x: 40, y: 60, width: 120, height: 40 })
-mask.transitionTo({ x: 150, y: 280, width: 180, height: 60 }, { duration: 350 }, () => {
-  mask.transitionTo(null, { duration: 500 }, () => mask.destroy())
-})
-```
+如果直接使用浏览器原生模块，可以把构建产物 `dist/index.js` 复制到页面旁，命名为 `website-tour.js`。在 `<script type="module">` 中从 `'./website-tour.js'` 导入，通过 HTTP 服务访问页面。
 
 ## 自定义箭头
 
-箭头沿气泡与高亮区域的相向边界连接。两框相交、接触、间距不够时隐藏箭头。默认遵循系统的减少动态效果偏好。
+只需要改箭头尖时，给 `head` 传一个返回 SVG 路径字符串的函数。画一个水平向右的图形，把尖端放在 `(w, h / 2)`。Tour 会沿曲线移动它，并根据切线方向旋转。
 
 ```ts
-import { createArrow, type ArrowOptions } from '@website-tour/arrow'
-import { easeInOut } from '@website-tour/animation'
+import { createTour, type ArrowOptions } from '@o3aries/website-tour'
 
-const style: ArrowOptions = {
-  color: '#4346ce',
+const arrow: ArrowOptions = {
+  color: '#ffda59',
   width: 3,
   dash: '6 5',
-  bend: 26,
+  bend: 28,
   duration: 500,
-  easing: easeInOut,
-  gapStart: 6,
-  gapEnd: 8,
-  headWidth: 18,
-  headHeight: 14,
-  headInset: 9,
+  headWidth: 20,
+  headHeight: 16,
+  headInset: 10,
   head: (w, h) => `M0 0 L${w} ${h / 2} L0 ${h} L${w / 4} ${h / 2} Z`,
 }
 
-const arrow = createArrow(document.body)
-const from = document.querySelector('#name')!
-const to = document.querySelector('#save')!
-arrow.update(from.getBoundingClientRect(), to.getBoundingClientRect(), style)
-// 位置改变时再次调用 update，第四个参数传 false 可跳过重播。
-// 不再使用时调用 arrow.destroy()。
+const tour = createTour({
+  arrow,
+  steps: [
+    { target: '#name', title: '给明信片取名' },
+    { target: '#save', title: '导出作品', arrow: { bend: 0 } },
+  ],
+})
+
+tour.start()
 ```
 
-同一份 style 可以传给 `createTour({ steps, arrow: style })`。设置 `bend: 0` 绘制直线，负值向另一侧弯曲。可传入 `controls(start, end)` 返回两个自定义控制点来替代 bend。尖端路径默认朝右，顶点放在 (w, h / 2)。动画按贝塞尔参数 t 推进，速度随曲线变化。
+| 想调整的部分 | 选项 |
+| --- | --- |
+| 线条 | `color` 同时设置线条和箭头尖的颜色，`width` 设线宽，`dash` 对应 SVG 的 `stroke-dasharray` |
+| 形状 | `bend: 0` 画直线，负值反向弯曲。也可以用 `controls(start, end)` 返回两个三次贝塞尔控制点，覆盖 `bend` |
+| 两端留白 | `gapStart` 控制线条离提示框多远，`gapEnd` 控制箭头尖离高亮边缘多远，默认各 5 px |
+| 线条穿出尖端 | 增大 `headInset`，让线条提前结束。默认值是 `Math.max(headWidth, width) / 2` |
+| 绘制动画 | `duration` 默认 420 ms，`easing` 将时间进度映射到曲线参数 |
 
-`gapEnd` 决定箭头尖与目标的间距。`headInset` 决定线身在尖端之前多少像素停止，默认取箭头宽度和线宽两者较大值的一半。使用自定义空心箭头时可按形状调整，设为 0 会让线身一直画到尖端。
+如果提示框和高亮框相交、相接，或间距不足以容纳两端留白，箭头会自动隐藏。可以增大步骤的 `gap` 或换一个 `placement`。
 
-## 独立模块与替换
+## 配置步骤
 
-下列模块可以按包直接引入，原有的 `@website-tour/tour` 入口也保留了这些导出。使用 `modules` 覆盖其中一个即可替换 Tour 的默认实现。自定义模块负责释放自己创建的资源。
+`createTour({ steps })` 至少需要一步。每一步都要有 `title`。TypeScript 项目可以从主入口导入 `TourOptions`、`Step`、`Tour` 和 `EndReason` 类型。
 
-| modules 键 | 入口 | 职责 |
+- `target` 接受 CSS 选择器、DOM 元素或返回元素的函数，例如 `() => document.querySelector('#save')`。省略它会显示居中提示。
+- `content` 接受纯文本或返回新 `HTMLElement` 的函数。字符串中的 HTML 会按文本显示。
+
+下表中的选项既可以写在 `createTour` 顶层，也可以写在单个步骤上。单步设置优先。`arrow`、`mask`、`popover`、`scrollIntoView` 的对象配置按字段合并，所以上例第二步改成直线后仍保留了黄色和虚线。
+
+| 选项 | 默认行为 | 常用设置 |
 | --- | --- | --- |
-| controller | [createController](../controller/src/index.ts) | 纯步骤状态和结束原因 |
-| scroller | [createScroller](../scroller/src/index.ts) | 每个 Tour 实例独立控制滚动、等待完成和取消 |
-| mask | [createMask](../mask/src/index.ts) | 在高亮区挖孔、描边和处理背景点击 |
-| popover | [createPopover](../popover/src/index.ts) | 标题、内容、计数和导航按钮 |
-| position | [placePopover](../position/src/index.ts) | 从目标框、气泡尺寸和视口计算位置 |
-| arrow | [createArrow](../arrow/src/index.ts) | 两个矩形之间的 SVG 动画 |
-| observe | [observeLayout](../observer/src/index.ts) | 只在步骤显示期间逐帧比较矩形和视口尺寸，变化时通知定位，返回停止监听函数 |
+| `placement` | 优先下方，空间不足时尝试其他方向 | `'top'`、`'bottom'`、`'left'`、`'right'` |
+| `padding` | 高亮向目标四周扩展 6 px | 设为 `0` 贴合目标 |
+| `gap` | 提示框与高亮框相距 90 px，关闭箭头时为 16 px | 空间不足时会自动缩短 |
+| `arrow` | 绘制曲线箭头 | 传入 `ArrowOptions` 或用 `false` 关闭 |
+| `mask` | 遮罩拦截点击 | `allowInteraction: true` 开放高亮区。用 `color`、`ring`、`radius` 调整外观，`mask: false` 移除遮罩 |
+| `popover` | 提示框淡入 | 可设置 `duration`、`delay`、`easing` |
+| `accent` | 主按钮为 `#4346ce` | 传入 CSS 颜色 |
+| `scrollIntoView` | 需要时平滑滚动到目标 | `{ behavior: 'instant' }` 立即定位，`false` 关闭自动滚动 |
 
-监听包名是 `@website-tour/observer`，配置键沿用 `modules.observe`。箭头包复用 [animation](../animation/src/index.ts) 的计时逻辑。默认线性推进参数 t，可以传入 `easing` 调整进度。调用 `animate(duration, draw, easing)` 可独立启动动画，返回的函数用于取消后续帧。
+## 滚动与动画
 
-例如只改气泡外观，可以复用按钮和键盘操作。
+默认锁定背景滚动，提示框内的长内容仍然可以滚动。切步时，Tour 会检查嵌套滚动容器。高亮区域四周已有 12 px 留白时保持原位，需要纵向滚动时尽量居中。如果居中后放不下提示框，就只滚动必要的距离。
 
-```ts
-import { createPopover, createTour } from '@website-tour/tour'
+目标进入可见区域时，提示框和高亮框分别开始计时。两步都有目标时，高亮从当前位置直接移向下一个目标。滚动、提示框淡入和高亮过渡都结束后，Tour 才开始画箭头、开放允许的交互并调用 `onStep`。
 
-const guide = createTour({
-  steps: [{ target: '#save', title: '保存作品' }],
+| 动作 | 默认延迟 | 默认时长 |
+| --- | --- | --- |
+| 平滑滚动 | 0 ms | 400 ms |
+| 提示框淡入 | 0 ms | 160 ms |
+| 高亮移动或展开 | 60 ms | 320 ms |
+| 进入无目标步骤时收拢高亮 | 0 ms | 480 ms |
+
+例如，让最后一步的提示框在高亮收拢到一半时开始淡入。
+
+```js
+import { createTour } from '@o3aries/website-tour'
+
+const tour = createTour({
+  scrollIntoView: { block: 'smart', duration: 350 },
+  steps: [
+    { target: '#name', title: '写下标题' },
+    { title: '完成', mask: { duration: 480 }, popover: { delay: 240 } },
+  ],
+})
+
+tour.start()
+```
+
+设置 `duration: 0` 和 `delay: 0` 可跳过对应过渡。系统开启「减少动态效果」时会跳过动画和延迟。页面有固定顶栏时，可在滚动容器上设置 `scroll-padding-top`，或用 `scrollIntoView.margin` 额外留出空间。
+
+## 控制导览
+
+| 实例成员 | 用途 |
+| --- | --- |
+| `tour.start(index = 0)` | 从指定步骤启动，下标从 0 开始 |
+| `tour.index` | 读取当前下标，未运行时为 `-1` |
+| `tour.prev()`、`tour.next()` | 切换步骤，在最后一步调用 `next()` 完成导览 |
+| `tour.goTo(index)` | 在运行中跳转，无效下标会被忽略 |
+| `tour.refresh()` | 重新测量目标和提示框，更新位置 |
+| `tour.close()` | 关闭并清理当前导览，之后可再次启动 |
+| `tour.destroy()` | 永久销毁实例，适合在组件卸载时调用 |
+
+以下设置只放在 `createTour` 顶层。
+
+- `onStep(index, step)` 在步骤就绪时调用。过渡中被跳过的步骤不会触发它。
+- `onEnd(reason)` 在清理后调用。结束原因包括看完全部步骤 `complete`、主动关闭 `close`、目标缺失 `missing` 和运行中销毁 `destroy`。
+- `labels` 可覆盖 `prev`、`next`、`finish`、`close` 按钮文案。`zIndex` 设置整层导览的层级。
+- `lockScroll: false` 允许用户滚动背景。`closeOnBackdrop: false` 禁用点击遮罩退出。
+- `keyboard: false` 关闭左右方向键和 Esc 快捷键。默认在输入框内保留方向键的光标操作。启用遮罩时，Tab 在提示框和允许交互的目标之间循环。
+
+## 单独画一支箭头
+
+主入口也导出了各个模块。只想连接两个元素时，直接将两个元素的视口坐标传给 `createArrow` 返回的实例即可。
+
+```js
+import { createArrow } from '@o3aries/website-tour'
+
+const from = document.querySelector('#name')
+const to = document.querySelector('#save')
+
+if (from && to) {
+  const arrow = createArrow(document.body)
+  arrow.update(from.getBoundingClientRect(), to.getBoundingClientRect(), {
+    color: '#4346ce',
+    gapStart: 2,
+    gapEnd: 2,
+  })
+  // 演示结束后移除箭头
+  setTimeout(() => arrow.destroy(), 3000)
+}
+```
+
+两个元素之间要留出足够的间距。独立使用时，元素移动后需要重新测量并调用 `update(fromRect, toRect, options, false)`，最后一个参数用于跳过动画重播。
+
+## 替换模块
+
+可以只替换一个模块，其他模块继续使用默认实现。例如，复用提示框的导航和焦点行为，给它加一条品牌色边框。
+
+```js
+import { createPopover, createTour } from '@o3aries/website-tour'
+
+const tour = createTour({
+  steps: [{ target: '#save', title: '导出作品' }],
   modules: {
     popover(container, state) {
       const panel = createPopover(container, state)
@@ -174,16 +208,32 @@ const guide = createTour({
     },
   },
 })
-guide.start()
+
+tour.start()
 ```
 
-完全自定义气泡时返回 `{ element, destroy }`。将 element 挂到 container 下，使用 fixed 定位并启用 pointer-events，提供可聚焦的导航按钮。Tour 设置 left 和 top。自定义箭头与遮罩只需提供 `update` 和 `destroy`。连续启用遮罩的步骤共用同一实例。自定义遮罩可选实现 `transitionTo(target, options, onFinish, readTarget)`，每帧通过 `readTarget?.() ?? target` 获取当前终点，结束时调用 `onFinish?.()` 通知 Tour。参数见 [TourOptions](src/tour.ts)。
+| 配置键 | 主入口导出的默认实现 | 职责 |
+| --- | --- | --- |
+| `modules.controller` | `createController` | 步骤状态和结束原因 |
+| `modules.scroller` | `createScroller` | 滚动、等待和取消 |
+| `modules.mask` | `createMask` | 高亮和背景点击 |
+| `modules.popover` | `createPopover` | 提示内容和导航 |
+| `modules.position` | `placePopover` | 提示框定位 |
+| `modules.arrow` | `createArrow` | 绘制连线和箭头尖 |
+| `modules.observe` | `observeLayout` | 监听布局变化 |
 
-## 从哪里开始读
+完全自定义提示框时，把元素挂到 `container`，设置 `position: fixed` 和 `pointer-events: auto`，提供可聚焦的导航按钮，返回 `{ element, destroy }`。Tour 负责设置 `left` 和 `top`，模块负责在 `destroy()` 中释放自己的资源。
 
-1. 先读 [curveFrame](../geometry/src/curve.ts)。第 15–18 题中间结果 E、F、G、H、I、R 只算一次。前段是 A、E、H、R，方向由 H → I 得出。
-2. 再读 [connectRects 和 createArrow](../arrow/src/index.ts)。找到每帧更新 SVG 路径、平移和旋转箭头尖的地方。修改 bend 观察轨迹。
-3. 对照 [演示页](../../playground/tour.ts) 的 steps 与 [createTour](src/tour.ts) 的 show、paint、clearStep，沿一次「下一步」追踪渲染和清理。
-4. 在根目录执行 `pnpm test:all` 检查算法与控制器，执行 `pnpm test:browser` 用 Chrome 检查生产构建。测试需要本机 Chrome，或通过 `CHROME_PATH` 指定 Chromium。
+自定义箭头和遮罩都要提供 `update` 与 `destroy`。连续开启遮罩的步骤共用同一实例。要保留移动动画，可以额外实现 `current` 和 `transitionTo(target, options, onFinish, readTarget)`，每帧通过 `readTarget?.() ?? target` 获取目标位置，并在过渡结束时调用 `onFinish?.()`。
 
-当前以同一文档内、已有可见尺寸的目标为范围。异步页面应在目标准备好后启动。超大目标占满视口时气泡可能覆盖目标，必要时选择更小的子元素或替换定位函数。跨 iframe、跨页面续播和框架适配器未包含在这一版中。
+## 常见问题
+
+**为什么启动后立即结束？** 指定了 `target` 却找不到元素、元素脱离文档或宽高为零时，导览会以 `missing` 结束。异步页面请等目标渲染后再进入对应步骤。选择器或函数可以在同一帧内重新找到被替换的节点。
+
+**如何在框架里使用？** 默认模块创建实例时不读取 DOM。等页面挂载后再调用 `start()`，卸载时调用 `destroy()`。目标应与导览处在同一文档内，跨 iframe 和跨页面续播需要应用自行处理。
+
+**为什么提示框挡住了目标？** 目标几乎占满视口时，四周可能都没有足够空间。可以选中更小的子元素，或通过 `modules.position` 自定义定位。
+
+## 许可证
+
+MIT © 2026 o3Aries。完整许可条款见安装包中的 `LICENSE` 文件。

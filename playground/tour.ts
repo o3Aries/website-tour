@@ -1,7 +1,6 @@
-import { easeInOut } from '@website-tour/animation'
-import { createArrow, type ArrowOptions } from '@website-tour/arrow'
-import { createTour, type Step, type Tour } from '@website-tour/tour'
-import { getArrowHeadPath } from './12-arrow-head.ts'
+import { easeInOut } from '@o3aries/animation'
+import { createArrow, type ArrowOptions } from '@o3aries/arrow'
+import { createTour, type Step, type Tour } from '@o3aries/website-tour'
 
 const byId = (id: string) => document.getElementById(id)!
 const status = byId('status')
@@ -57,7 +56,7 @@ byId('save').onclick = () => {
 const inks = ['#ffda59', '#ffffff', '#69edca', '#ff806c']
 const settings = { line: 0, tip: 0, inks: 0 }
 const heads = [
-  getArrowHeadPath,
+  undefined, // 使用箭头模块的默认尖端
   (w: number, h: number) => 'M0 0L' + w + ' ' + h / 2 + 'L0 ' + h + 'Z',
   (w: number, h: number) => {
     const r = Math.min(w, h) / 2

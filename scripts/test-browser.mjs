@@ -648,13 +648,12 @@ try {
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
   await page.setViewportSize({ width: 320, height: 660 })
-  await page.goto(server.resolvedUrls.local[0])
-  await page.waitForSelector('main nav button')
-  assert.equal(await page.locator('header button').count(), 0)
-  await page.click('a[href="./tour.html"]')
+  const home = server.resolvedUrls.local[0]
+  await page.goto(new URL('tour.html', home).href)
   await page.waitForSelector('#start')
+  assert.equal(page.url(), new URL('index.html', home).href)
   for (const width of [1250, 375, 320, 768]) {
-    await checkDemo(page, new URL('tour.html', server.resolvedUrls.local[0]).href, width)
+    await checkDemo(page, home, width)
   }
   await checkModules(page)
   await checkBundle(page)

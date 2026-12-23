@@ -1,9 +1,9 @@
 import {
   curveFrame, getCenter, getDistance, getMagnitude, getRectIntersection, getVector, moveTowards,
   type Cubic, type Point, type Rect,
-} from '@website-tour/geometry'
-import { createLayer, svg } from '@website-tour/shared'
-import { animate, type Easing } from '@website-tour/animation'
+} from '@o3aries/geometry'
+import { createLayer, svg } from '@o3aries/shared'
+import { animate, type Easing } from '@o3aries/animation'
 import { trimShaft } from './shaft.ts'
 
 export interface ArrowOptions {

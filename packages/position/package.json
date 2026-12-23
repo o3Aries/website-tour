@@ -1,9 +1,19 @@
 {
-  "name": "@website-tour/position",
+  "name": "@o3aries/position",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/o3Aries/website-tour.git",
+    "directory": "packages/position"
+  },
   "type": "module",
   "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
   "exports": {
     ".": {
       "development": "./src/index.ts",
@@ -15,6 +25,6 @@
     "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@website-tour/geometry": "workspace:*"
+    "@o3aries/geometry": "workspace:*"
   }
 }

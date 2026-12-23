@@ -1,9 +1,19 @@
 {
-  "name": "@website-tour/tour",
+  "name": "@o3aries/website-tour",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/o3Aries/website-tour.git",
+    "directory": "packages/tour"
+  },
   "type": "module",
   "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
   "exports": {
     ".": {
       "development": "./src/index.ts",
@@ -15,12 +25,12 @@
     "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@website-tour/arrow": "workspace:*",
-    "@website-tour/controller": "workspace:*",
-    "@website-tour/mask": "workspace:*",
-    "@website-tour/observer": "workspace:*",
-    "@website-tour/popover": "workspace:*",
-    "@website-tour/position": "workspace:*",
-    "@website-tour/scroller": "workspace:*"
+    "@o3aries/arrow": "workspace:*",
+    "@o3aries/controller": "workspace:*",
+    "@o3aries/mask": "workspace:*",
+    "@o3aries/observer": "workspace:*",
+    "@o3aries/popover": "workspace:*",
+    "@o3aries/position": "workspace:*",
+    "@o3aries/scroller": "workspace:*"
   }
 }

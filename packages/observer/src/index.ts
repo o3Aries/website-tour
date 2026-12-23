@@ -1,4 +1,4 @@
-import type { Rect, Size } from '@website-tour/geometry'
+import type { Rect, Size } from '@o3aries/geometry'
 
 export interface Layout {
   target: Rect | null

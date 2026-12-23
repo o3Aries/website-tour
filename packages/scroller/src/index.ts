@@ -1,4 +1,4 @@
-import { animate, easeInOut, type Easing } from '@website-tour/animation'
+import { animate, easeInOut, type Easing } from '@o3aries/animation'
 import { plan, type Alignment } from './plan.ts'
 
 export interface ScrollOptions {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { connectRects } from '../src/index.ts'
 import { trimShaft } from '../src/shaft.ts'
-import { curveFrame, getDistance, type Cubic } from '@website-tour/geometry'
+import { curveFrame, getDistance, type Cubic } from '@o3aries/geometry'
 
 const target = { x: 350, y: 260, width: 100, height: 80 }
 

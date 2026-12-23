@@ -1,9 +1,19 @@
 {
-  "name": "@website-tour/geometry",
+  "name": "@o3aries/geometry",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/o3Aries/website-tour.git",
+    "directory": "packages/geometry"
+  },
   "type": "module",
   "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
   "exports": {
     ".": {
       "development": "./src/index.ts",

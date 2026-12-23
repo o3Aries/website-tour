@@ -6,7 +6,7 @@ export default defineConfig({
   resolve: { conditions: ['development', 'module', 'browser'] },
   build: {
     rolldownOptions: {
-      input: ['index.html', 'arrow.html', 'lerp.html', 'quadratic.html', 'tangent.html', 'tour.html']
+      input: ['index.html', 'tour.html']
         .map(name => fileURLToPath(new URL(name, import.meta.url))),
     },
   },

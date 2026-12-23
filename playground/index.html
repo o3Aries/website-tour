@@ -1,64 +1,131 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>矩形中心点 · Website Tour</title>
-    <link rel="stylesheet" href="./style.css">
-    <link rel="icon" href="data:,">
-  </head>
-  <body>
-    <header>
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-        <rect x="2" y="2" width="23" height="23" rx="5" stroke="#4253df" stroke-width="3" fill="none"/>
-        <path d="M12 11 30 17 22 21 18 29Z" fill="#4253df" stroke="white" stroke-width="1.5"/>
-      </svg>
-      Website Tour <span>几何实验室</span>
-      <nav class="lab-links">
-        <a href="./tour.html">体验 Tour</a>
-        <a href="./arrow.html">SVG 箭头</a>
-        <a href="./lerp.html">线性插值</a>
-      </nav>
-    </header>
-    <main>
-      <h1>矩形中心点 <code>getCenter(rect)</code></h1>
-      <p>先在图上点出你认为的中心，再对照预期。每个小格代表 20 个单位。</p>
-      <nav aria-label="测试样例"></nav>
-      <section>
-        <svg id="plot" viewBox="-120 -80 480 340" role="img" aria-label="矩形坐标图，向右为 x 正方向，向下为 y 正方向">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>引导实验室 · Website Tour</title>
+  <link rel="stylesheet" href="./tour.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header><div class="wrap bar">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <rect x="2" y="2" width="23" height="23" rx="5" stroke="#4253df" stroke-width="3" fill="none"/>
+      <path d="M12 11 30 17 22 21 18 29Z" fill="#4253df" stroke="white" stroke-width="1.5"/>
+    </svg>
+    Website Tour
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>引导实验室</h1><p>定制一支箭头，跟着它做一张旅行明信片。</p></div>
+      <button id="start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10L5 17Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>开始引导</button>
+    </div>
+    <div class="workspace">
+      <section class="editor" aria-label="明信片编辑器">
+        <div class="toolbar">
+          <label class="name">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16L16 4a3 3 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>
+            <input id="name" maxlength="9" value="山间来信" aria-label="明信片标题" placeholder="写下标题">
+          </label>
+          <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 SVG</button>
+        </div>
+        <svg id="postcard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 426" role="img" aria-label="群山、落日和湖面上的帆船">
           <defs>
-            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-              <path d="M0 20V0H20" fill="none" stroke="#dbe2ef"/>
-            </pattern>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#a7d4d8"/><stop offset=".7" stop-color="#ffe4b6"/>
+            </linearGradient>
+            <linearGradient id="lake" x2="0" y2="1">
+              <stop stop-color="#c8e1c7"/><stop offset="1" stop-color="#459997"/>
+            </linearGradient>
+            <g id="pine"><path d="M0 0l-7 20 4-2-8 16 5-1-9 15 12-2v6h6v-6l12 2-9-15 5 1-8-16 4 2z"/></g>
+            <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter>
           </defs>
-          <rect x="-120" y="-80" width="480" height="340" fill="url(#grid)"/>
-          <path d="M-120 0H345l-5 -3m5 3-5 3M0 -80V245l-3 -5m3 5 3 -5" stroke="#78879f" fill="none"/>
-          <g fill="#52617a" font-size="10">
-            <text x="-15" y="14">0</text><text x="336" y="-8">x</text><text x="9" y="243">y</text>
+          <rect width="800" height="426" fill="url(#sky)"/>
+          <circle id="sun" cx="565" cy="152" r="75" fill="#ff8755"/>
+          <g fill="#fff9e5" opacity=".8">
+            <path d="M312 104q48-2 53-10t25-3q30-24 48 3 22 1 35 10z"/>
+            <path d="M588 136q39-2 46-7t22-5q28-25 56 1 30 1 50 11z"/>
           </g>
-          <path id="box" fill="#616fff" fill-opacity=".16" stroke="#4253df" stroke-width="2"/>
-          <circle id="corner" r="3.5" fill="#4253df"/>
-          <text id="origin" fill="#2b38ae" font-size="10"></text>
-          <circle id="guess" r="4" fill="#d54b1b" stroke="white" visibility="hidden"/>
-          <circle id="actual" r="6" fill="#14815e" stroke="white" stroke-width="2" visibility="hidden"/>
-          <circle id="expected" r="9" fill="none" stroke="#4253df" stroke-width="2" visibility="hidden"/>
+          <g fill="none" stroke="#24405a" stroke-width="2.4" stroke-linecap="round">
+            <path d="M422 66q10 0 14 6 3-9 13-12M459 82q7 0 10 5 2-6 9-8M396 82q5-1 9 3 1-5 7-7"/>
+          </g>
+          <path id="far" fill="#82a9ac" d="M0 207L110 130 205 194 277 145 315 158 392 108 498 209 564 171 626 203 731 91 800 155V282H0Z"/>
+          <path fill="#fff9e7" d="M344 140L392 108 452 165 403 134 397 142 381 128zM675 151L731 91 786 142 736 118 723 128 716 116Z"/>
+          <path id="middle" fill="#477f88" d="M0 124L50 139 176 215 268 191 364 240 431 224 505 238 581 206 649 212 800 99V294H0Z"/>
+          <path id="ridge" fill="#205968" d="M0 160Q79 170 146 217T328 261L450 287 603 242Q722 226 800 171V297H0Z"/>
+          <path d="M0 274H800V426H0Z" fill="url(#lake)"/>
+          <path d="M0 274H377L0 313ZM572 274H800V315Z" fill="#26657a" opacity=".34"/>
+          <path d="M529 274H601L586 278H619L553 282H594L510 288 533 282 515 280 564 277ZM543 293h60l-68 3ZM517 301h65l-31 4ZM537 313l70-3-60 6ZM528 325h51l-23 4Z" fill="#ffe9af"/>
+          <path d="M110 331h198m-73-34h126m283 49h126M305 392h200M572 365h132M35 359h116" stroke="#eaffe0" opacity=".55" stroke-width="2"/>
+          <g transform="translate(449 323)">
+            <path d="M-33 0H31L20 9H-21Z" fill="#153b50"/>
+            <path d="M0-71V-5H-32Z" fill="#fff9e7"/>
+            <path d="M4-61V-5H28Z" fill="#ed633e"/>
+            <path d="M-23 14H24L-8 17ZM-14 22H10L-2 32Z" fill="#215567" opacity=".45"/>
+          </g>
+          <g fill="#133b48">
+            <path d="M0 214L85 242 156 277 214 285 99 298 0 307ZM800 244L684 283 800 290Z"/>
+            <path d="M0 309L96 328 150 367 238 378 332 426H0ZM800 294L743 323 717 364 650 383 608 410 533 426H800Z"/>
+            <g id="forest"></g>
+          </g>
+          <rect width="800" height="426" filter="url(#grain)" opacity=".105"/>
+          <text id="caption" x="43" y="78" font-family="Noto Serif CJK SC, Songti SC, serif" font-size="42" font-weight="800" letter-spacing="5" fill="#173c50">山间来信</text>
+          <g id="stamp" transform="translate(709 78) rotate(14)" fill="none" stroke="#b94324" stroke-width="2.5" visibility="hidden">
+            <circle r="50"/><circle r="44" stroke-dasharray="2 2"/>
+            <path d="M-29 10L-8-17 2-3 9-10 29 10ZM-13-10L-8-4-4-10M-25 18H25"/>
+            <text text-anchor="middle" y="34" fill="#b94324" stroke="none" font-size="12" font-weight="700" letter-spacing="3">山邮局</text>
+            <path d="M-39-8q-20 12-40 0t-40 0M-39 0q-20 12-40 0t-40 0M-39 8q-20 12-40 0t-40 0"/>
+          </g>
         </svg>
-        <aside>
-          <h2>矩形参数</h2>
-          <code id="params"></code>
-          <div class="inputs">
-            <label>猜测 x<input id="x" type="number" step="0.5"></label>
-            <label>猜测 y<input id="y" type="number" step="0.5"></label>
+        <div class="toolbar">
+          <div id="palette" role="group" aria-label="风景配色">
+            <button aria-pressed="true">晴日</button><button aria-pressed="false">晚霞</button><button aria-pressed="false">月夜</button>
           </div>
-          <button id="reveal" aria-pressed="false">显示预期中心</button>
-          <div aria-live="polite">
-            <h2>函数返回值</h2>
-            <output id="result"></output>
-          </div>
-        </aside>
+          <button id="seal" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-3q0-3 5-3L8 6a4 4 0 0 1 8 0l-1 6q5 0 5 3v3zM5 21h14"/></svg>盖邮戳</button>
+        </div>
       </section>
-      <footer>练习文件 <code>packages/geometry/src/index.ts</code></footer>
-    </main>
-    <script type="module" src="./main.ts"></script>
-  </body>
+      <aside aria-label="引导样式">
+        <div class="section-head"><h2>箭头设置</h2><button id="reset">恢复默认</button></div>
+        <div id="preview" aria-label="箭头预览">
+          <span id="from">提示</span><span id="to"></span>
+          <button id="replay" aria-label="重播箭头动画"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg></button>
+        </div>
+        <div class="row"><span>线条</span><div id="line" class="toggle" role="group" aria-label="线条">
+          <button>曲线</button><button>直线</button><button>虚线</button>
+        </div></div>
+        <div class="row"><span>尖端</span><div id="tip" class="toggle" role="group" aria-label="箭头尖端">
+          <button aria-label="燕尾"><svg viewBox="0 0 32 20"><path d="M2 10H19M12 3L29 10L12 17L16 10Z" fill="currentColor"/></svg></button>
+          <button aria-label="三角"><svg viewBox="0 0 32 20"><path d="M2 10H19M15 3L29 10L15 17Z" fill="currentColor"/></svg></button>
+          <button aria-label="圆点"><svg viewBox="0 0 32 20"><path d="M2 10H20"/><circle cx="22" cy="10" r="5" fill="currentColor"/></svg></button>
+        </div></div>
+        <div class="row"><span>颜色</span><div id="inks" role="group" aria-label="箭头颜色">
+          <button aria-label="柠檬黄"></button><button aria-label="云白"></button><button aria-label="薄荷绿"></button><button aria-label="珊瑚红"></button>
+        </div></div>
+        <label class="row" for="speed">动画时长<output id="duration" for="speed"></output></label>
+        <input id="speed" type="range" min="0" max="1200" step="100" value="500">
+      </aside>
+    </div>
+    <details id="timing">
+      <summary>提示框与高亮框动画</summary>
+      <form id="timing-settings">
+        <div class="timing-grid">
+          <span>动画</span><span>延迟 (ms)</span><span>时长 (ms)</span><output id="timeline"></output>
+          <strong>提示框</strong>
+          <input id="popover-delay" aria-label="提示框延迟" type="number" min="0" max="3000" step="20" value="0">
+          <input id="popover-duration" aria-label="提示框时长" type="number" min="0" max="3000" step="20" value="160">
+          <div class="track"><div id="popover-bar"></div></div>
+          <strong>高亮框</strong>
+          <input id="mask-delay" aria-label="高亮框延迟" type="number" min="0" max="3000" step="20" value="60">
+          <input id="mask-duration" aria-label="高亮框时长" type="number" min="0" max="3000" step="20" value="320">
+          <div class="track"><div id="mask-bar"></div></div>
+        </div>
+        <div class="row"><span>调整后点下方步骤预览。最后一步单独用 480 ms 收拢高亮。</span><button type="reset">恢复默认</button></div>
+      </form>
+    </details>
+    <div class="section-head"><h2>从任意一步开始</h2><span id="status" role="status"></span></div>
+    <div id="steps"></div>
+    <p class="hint">引导中可以直接编辑明信片。使用 ← → 切换步骤，按 Esc 退出。</p>
+  </main>
+  <script type="module" src="./tour.ts"></script>
+</body>
 </html>

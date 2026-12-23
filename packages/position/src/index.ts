@@ -1,7 +1,7 @@
-import { getCenter, type Rect, type Size } from '@website-tour/geometry'
+import { getCenter, type Rect, type Size } from '@o3aries/geometry'
 
 export type Placement = 'top' | 'bottom' | 'left' | 'right'
-export type { Size } from '@website-tour/geometry'
+export type { Size } from '@o3aries/geometry'
 
 export function highlightRect(rect: Rect, padding: number): Rect {
   const pad = Math.max(0, padding)

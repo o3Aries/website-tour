@@ -1,9 +1,9 @@
 # 独立滚动模块
 
-在工作区内可直接导入 `@website-tour/scroller`。运行 `pnpm --filter @website-tour/scroller build` 后也可以把 `dist/index.js` 复制到任意原生页面，通过 `<script type="module">` 导入。单文件已包含计时和缓动代码，无需创建 Tour。
+在工作区内可直接导入 `@o3aries/scroller`。运行 `pnpm --filter @o3aries/scroller build` 后也可以把 `dist/index.js` 复制到任意原生页面，通过 `<script type="module">` 导入。单文件已包含计时和缓动代码，无需创建 Tour。
 
 ```js
-import { createScroller } from '@website-tour/scroller'
+import { createScroller } from '@o3aries/scroller'
 
 const scroller = createScroller()
 const target = document.querySelector('#chapter-3')
@@ -32,3 +32,7 @@ if (target) {
 `scrollTo` 返回 Promise。到达可滚动范围内的终点或无需移动时返回 `'finished'`，中途取消时返回 `'cancelled'`，元素未连接到页面或失去布局框时返回 `'missing'`。请在目标挂载后调用。
 
 模块按从内到外的顺序计算各层滚动容器的位移，考虑 `scroll-padding` 和页面边界，再用同一进度驱动各层滚动。动画结束时重新测量一次，处理途中图片加载造成的位置变化。适用于同一文档内的常规横排布局。
+
+## 许可证
+
+MIT © 2026 o3Aries。完整许可条款见安装包中的 `LICENSE` 文件。

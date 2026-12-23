@@ -1,4 +1,4 @@
-import { curveFrame, getDistance, type Cubic } from '@website-tour/geometry'
+import { curveFrame, getDistance, type Cubic } from '@o3aries/geometry'
 
 /** 只截短线身。沿原曲线找落在箭头内部的终点，保留整条曲线的形状。 */
 export function trimShaft(curve: Cubic, inset: number): Cubic | null {

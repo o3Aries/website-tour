@@ -25,4 +25,8 @@ test('getVector · 起点和终点重合', () => {
   assert.deepEqual(getVector(a, a), { x: 0, y: 0 })
 })
 
-// 加练：把 A 和 B 同时向右移 20、向上移 10，自己写一条测试。
+test('getVector · 同时平移两点不改变位移', () => {
+  const movedA = { x: a.x + 20, y: a.y + 10 }
+  const movedB = { x: b.x + 20, y: b.y + 10 }
+  assert.deepEqual(getVector(movedA, movedB), getVector(a, b))
+})

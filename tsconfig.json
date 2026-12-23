@@ -12,5 +12,5 @@
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["packages/*/src", "packages/*/test", "packages/*/exercises", "playground"]
+  "include": ["packages/*/src", "packages/*/test", "playground"]
 }

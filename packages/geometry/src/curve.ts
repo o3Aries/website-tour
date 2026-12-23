@@ -8,7 +8,7 @@ function lerp(a: Point, b: Point, t: number): Point {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
 }
 
-/** 第 15–18 题的合并版本。六次插值同时得到前段曲线和尖端的旋转角度。 */
+/** 六次插值同时得到前段曲线和尖端的旋转角度。 */
 export function curveFrame([a, b, c, d]: Cubic, progress: number): {
   prefix: Cubic
   angle: number | null

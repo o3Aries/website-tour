@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { curveFrame, type Cubic } from '../src/index.ts'
-import { cubicPrefix } from '../exercises/18-prefix.ts'
-import { cubicTangent } from '../exercises/16-tangent.ts'
-import { getArrowAngle } from '../exercises/17-angle.ts'
 
 const curve: Cubic = [{ x: 1, y: 4 }, { x: -25, y: 30 }, { x: 50, y: 100 }, { x: 80, y: 0.1 }]
 
-test('逐层插值的正式实现与第 16–18 题在 101 个采样点上吻合', () => {
+test('curveFrame · 在 101 个采样点验证前段控制点、曲线位置和切线角度', () => {
+  const arch: Cubic = [{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 100, y: 100 }, { x: 100, y: 0 }]
+  // 用这条对称曲线的多项式和导数独立验证逐层插值的结果。
   for (let i = 0; i <= 100; i++) {
     const t = i / 100
-    const { prefix, angle } = curveFrame(curve, t)
-    assert.deepEqual(prefix, cubicPrefix(...curve, t))
-    const expected = getArrowAngle(cubicTangent(...curve, t))
-    assert.ok(expected !== null && angle !== null && Math.abs(expected - angle) < 1e-9)
+    const { prefix: [a, b, c, end], angle } = curveFrame(arch, t)
+    assert.deepEqual(a, arch[0])
+    assert.deepEqual(b, { x: 0, y: 100 * t })
+    assert.ok(Math.abs(c.x - 100 * t ** 2) < 1e-9)
+    assert.ok(Math.abs(c.y - 100 * t * (2 - t)) < 1e-9)
+    assert.ok(Math.abs(end.x - 100 * t ** 2 * (3 - 2 * t)) < 1e-9)
+    assert.ok(Math.abs(end.y - 300 * t * (1 - t)) < 1e-9)
+    const expected = Math.atan2(1 - 2 * t, 2 * t * (1 - t)) * 180 / Math.PI
+    assert.ok(angle !== null && Math.abs(angle - expected) < 1e-9)
   }
 })
 

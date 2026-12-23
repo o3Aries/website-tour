@@ -1,9 +1,19 @@
 {
-  "name": "@website-tour/controller",
+  "name": "@o3aries/controller",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/o3Aries/website-tour.git",
+    "directory": "packages/controller"
+  },
   "type": "module",
   "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
   "exports": {
     ".": {
       "development": "./src/index.ts",

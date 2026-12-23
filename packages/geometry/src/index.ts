@@ -12,7 +12,7 @@ export function getCenter(rect: Rect): Point {
   };
 }
 
-// 第 3 题：暂时复用 Point 的结构。想想 Vector 和 Point 的含义有什么区别。
+/** 向量的 x 和 y 分别表示两个方向的位移。 */
 export type Vector = Point;
 
 /** 箭头从 from 指向 to。返回水平和竖直位移，向右、向下为正。 */
