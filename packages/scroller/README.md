@@ -1,9 +1,9 @@
 # 独立滚动模块
 
-在工作区内可直接导入 `@o3aries/scroller`。运行 `pnpm --filter @o3aries/scroller build` 后也可以把 `dist/index.js` 复制到任意原生页面，通过 `<script type="module">` 导入。单文件已包含计时和缓动代码，无需创建 Tour。
+在工作区内可直接导入 `@website-tour/scroller`。运行 `pnpm --filter @website-tour/scroller build` 后也可以把 `dist/index.js` 复制到任意原生页面，通过 `<script type="module">` 导入。单文件已包含计时和缓动代码，无需创建 Tour。
 
 ```js
-import { createScroller } from '@o3aries/scroller'
+import { createScroller } from '@website-tour/scroller'
 
 const scroller = createScroller()
 const target = document.querySelector('#chapter-3')

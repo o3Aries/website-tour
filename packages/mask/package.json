@@ -1,5 +1,5 @@
 {
-  "name": "@o3aries/mask",
+  "name": "@website-tour/mask",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -25,8 +25,8 @@
     "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@o3aries/animation": "workspace:*",
-    "@o3aries/geometry": "workspace:*",
-    "@o3aries/shared": "workspace:*"
+    "@website-tour/animation": "workspace:*",
+    "@website-tour/geometry": "workspace:*",
+    "@website-tour/shared": "workspace:*"
   }
 }

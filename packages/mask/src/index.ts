@@ -1,6 +1,6 @@
-import { animate, easeInOut, type Easing } from '@o3aries/animation'
-import type { Rect } from '@o3aries/geometry'
-import { createLayer, svg } from '@o3aries/shared'
+import { animate, easeInOut, type Easing } from '@website-tour/animation'
+import type { Rect } from '@website-tour/geometry'
+import { createLayer, svg } from '@website-tour/shared'
 
 export interface MaskOptions {
   color?: string

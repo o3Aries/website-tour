@@ -1,5 +1,5 @@
 {
-  "name": "@o3aries/position",
+  "name": "@website-tour/position",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -25,6 +25,6 @@
     "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@o3aries/geometry": "workspace:*"
+    "@website-tour/geometry": "workspace:*"
   }
 }

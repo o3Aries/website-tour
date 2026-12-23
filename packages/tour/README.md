@@ -1,4 +1,4 @@
-# @o3aries/website-tour
+# @website-tour/core
 
 给网页添加分步引导。用一个选择器高亮目标，允许用户在指定步骤直接操作页面，再用居中提示结束导览。内置平滑滚动、自动定位和可自定义的 SVG 箭头。
 
@@ -9,7 +9,7 @@
 在 Website Tour 工作区内可以直接导入。发布到 npm 后，在使用 Vite 等构建工具的项目中运行以下命令。
 
 ```sh
-npm install @o3aries/website-tour
+npm install @website-tour/core
 ```
 
 假设页面上有一个标题输入框和一个导出按钮。
@@ -23,7 +23,7 @@ npm install @o3aries/website-tour
 在页面入口文件中创建导览，等元素挂载后绑定按钮。
 
 ```js
-import { createTour } from '@o3aries/website-tour'
+import { createTour } from '@website-tour/core'
 
 const tour = createTour({
   steps: [
@@ -60,7 +60,7 @@ document.querySelector('#help')?.addEventListener('click', () => tour.start())
 只需要改箭头尖时，给 `head` 传一个返回 SVG 路径字符串的函数。画一个水平向右的图形，把尖端放在 `(w, h / 2)`。Tour 会沿曲线移动它，并根据切线方向旋转。
 
 ```ts
-import { createTour, type ArrowOptions } from '@o3aries/website-tour'
+import { createTour, type ArrowOptions } from '@website-tour/core'
 
 const arrow: ArrowOptions = {
   color: '#ffda59',
@@ -131,7 +131,7 @@ tour.start()
 例如，让最后一步的提示框在高亮收拢到一半时开始淡入。
 
 ```js
-import { createTour } from '@o3aries/website-tour'
+import { createTour } from '@website-tour/core'
 
 const tour = createTour({
   scrollIntoView: { block: 'smart', duration: 350 },
@@ -171,7 +171,7 @@ tour.start()
 主入口也导出了各个模块。只想连接两个元素时，直接将两个元素的视口坐标传给 `createArrow` 返回的实例即可。
 
 ```js
-import { createArrow } from '@o3aries/website-tour'
+import { createArrow } from '@website-tour/core'
 
 const from = document.querySelector('#name')
 const to = document.querySelector('#save')
@@ -195,7 +195,7 @@ if (from && to) {
 可以只替换一个模块，其他模块继续使用默认实现。例如，复用提示框的导航和焦点行为，给它加一条品牌色边框。
 
 ```js
-import { createPopover, createTour } from '@o3aries/website-tour'
+import { createPopover, createTour } from '@website-tour/core'
 
 const tour = createTour({
   steps: [{ target: '#save', title: '导出作品' }],

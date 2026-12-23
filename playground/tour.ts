@@ -1,6 +1,6 @@
-import { easeInOut } from '@o3aries/animation'
-import { createArrow, type ArrowOptions } from '@o3aries/arrow'
-import { createTour, type Step, type Tour } from '@o3aries/website-tour'
+import { easeInOut } from '@website-tour/animation'
+import { createArrow, type ArrowOptions } from '@website-tour/arrow'
+import { createTour, type Step, type Tour } from '@website-tour/core'
 
 const byId = (id: string) => document.getElementById(id)!
 const status = byId('status')

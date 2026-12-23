@@ -166,42 +166,42 @@ importers:
 
   .:
     devDependencies:
-      '@o3aries/animation':
-        specifier: workspace:*
-        version: link:packages/animation
-      '@o3aries/arrow':
-        specifier: workspace:*
-        version: link:packages/arrow
-      '@o3aries/controller':
-        specifier: workspace:*
-        version: link:packages/controller
-      '@o3aries/geometry':
-        specifier: workspace:*
-        version: link:packages/geometry
-      '@o3aries/mask':
-        specifier: workspace:*
-        version: link:packages/mask
-      '@o3aries/observer':
-        specifier: workspace:*
-        version: link:packages/observer
-      '@o3aries/popover':
-        specifier: workspace:*
-        version: link:packages/popover
-      '@o3aries/position':
-        specifier: workspace:*
-        version: link:packages/position
-      '@o3aries/scroller':
-        specifier: workspace:*
-        version: link:packages/scroller
-      '@o3aries/shared':
-        specifier: workspace:*
-        version: link:packages/shared
-      '@o3aries/website-tour':
-        specifier: workspace:*
-        version: link:packages/tour
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
+      '@website-tour/animation':
+        specifier: workspace:*
+        version: link:packages/animation
+      '@website-tour/arrow':
+        specifier: workspace:*
+        version: link:packages/arrow
+      '@website-tour/controller':
+        specifier: workspace:*
+        version: link:packages/controller
+      '@website-tour/core':
+        specifier: workspace:*
+        version: link:packages/tour
+      '@website-tour/geometry':
+        specifier: workspace:*
+        version: link:packages/geometry
+      '@website-tour/mask':
+        specifier: workspace:*
+        version: link:packages/mask
+      '@website-tour/observer':
+        specifier: workspace:*
+        version: link:packages/observer
+      '@website-tour/popover':
+        specifier: workspace:*
+        version: link:packages/popover
+      '@website-tour/position':
+        specifier: workspace:*
+        version: link:packages/position
+      '@website-tour/scroller':
+        specifier: workspace:*
+        version: link:packages/scroller
+      '@website-tour/shared':
+        specifier: workspace:*
+        version: link:packages/shared
       playwright-core:
         specifier: 1.66.0
         version: 1.66.0
@@ -216,13 +216,13 @@ importers:
 
   packages/arrow:
     dependencies:
-      '@o3aries/animation':
+      '@website-tour/animation':
         specifier: workspace:*
         version: link:../animation
-      '@o3aries/geometry':
+      '@website-tour/geometry':
         specifier: workspace:*
         version: link:../geometry
-      '@o3aries/shared':
+      '@website-tour/shared':
         specifier: workspace:*
         version: link:../shared
 
@@ -232,37 +232,37 @@ importers:
 
   packages/mask:
     dependencies:
-      '@o3aries/animation':
+      '@website-tour/animation':
         specifier: workspace:*
         version: link:../animation
-      '@o3aries/geometry':
+      '@website-tour/geometry':
         specifier: workspace:*
         version: link:../geometry
-      '@o3aries/shared':
+      '@website-tour/shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/observer:
     dependencies:
-      '@o3aries/geometry':
+      '@website-tour/geometry':
         specifier: workspace:*
         version: link:../geometry
 
   packages/popover:
     dependencies:
-      '@o3aries/animation':
+      '@website-tour/animation':
         specifier: workspace:*
         version: link:../animation
 
   packages/position:
     dependencies:
-      '@o3aries/geometry':
+      '@website-tour/geometry':
         specifier: workspace:*
         version: link:../geometry
 
   packages/scroller:
     dependencies:
-      '@o3aries/animation':
+      '@website-tour/animation':
         specifier: workspace:*
         version: link:../animation
 
@@ -270,25 +270,25 @@ importers:
 
   packages/tour:
     dependencies:
-      '@o3aries/arrow':
+      '@website-tour/arrow':
         specifier: workspace:*
         version: link:../arrow
-      '@o3aries/controller':
+      '@website-tour/controller':
         specifier: workspace:*
         version: link:../controller
-      '@o3aries/mask':
+      '@website-tour/mask':
         specifier: workspace:*
         version: link:../mask
-      '@o3aries/observer':
+      '@website-tour/observer':
         specifier: workspace:*
         version: link:../observer
-      '@o3aries/popover':
+      '@website-tour/popover':
         specifier: workspace:*
         version: link:../popover
-      '@o3aries/position':
+      '@website-tour/position':
         specifier: workspace:*
         version: link:../position
-      '@o3aries/scroller':
+      '@website-tour/scroller':
         specifier: workspace:*
         version: link:../scroller
 

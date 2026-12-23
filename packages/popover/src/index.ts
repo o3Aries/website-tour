@@ -1,4 +1,4 @@
-import { animate, easeInOut, type Easing } from '@o3aries/animation'
+import { animate, easeInOut, type Easing } from '@website-tour/animation'
 
 export interface PopoverOptions {
   delay?: number

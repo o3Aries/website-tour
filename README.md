@@ -25,7 +25,7 @@ pnpm dev
 
 ## 在项目里使用
 
-主包名为 `@o3aries/website-tour`。当前仓库的包仍标记为私有，工作区内可以直接导入。发布到 npm 后，外部项目可用 `npm install @o3aries/website-tour` 安装。
+主包名为 `@website-tour/core`。当前仓库的包仍标记为私有，工作区内可以直接导入。发布到 npm 后，外部项目可用 `npm install @website-tour/core` 安装。
 
 给页面上的控件加上稳定的选择器。
 
@@ -38,7 +38,7 @@ pnpm dev
 在页面挂载后绑定入口。第一步允许输入，第二步只介绍按钮，最后一步在屏幕中央显示。
 
 ```js
-import { createTour } from '@o3aries/website-tour'
+import { createTour } from '@website-tour/core'
 
 const tour = createTour({
   arrow: { color: '#ffda59', bend: 30 },
@@ -58,27 +58,27 @@ document.querySelector('#help')?.addEventListener('click', () => tour.start())
 
 ## 独立模块
 
-每个包都可以单独构建。例如只需要连接两个元素时，可以使用 `@o3aries/arrow`。下面的链接指向各模块的入口或使用文档。
+每个包都可以单独构建。例如只需要连接两个元素时，可以使用 `@website-tour/arrow`。下面的链接指向各模块的入口或使用文档。
 
 | 包 | 用途 |
 | --- | --- |
-| [@o3aries/website-tour](packages/tour/src/tour.ts) | 组合模块，管理导览的挂载、切步与清理 |
-| [@o3aries/arrow](packages/arrow/src/index.ts) | 连接两个矩形，绘制 SVG 曲线和箭头尖 |
-| [@o3aries/mask](packages/mask/src/index.ts) | 遮罩挖孔、高亮过渡和点击控制 |
-| [@o3aries/popover](packages/popover/src/index.ts) | 提示内容、导航按钮和淡入动画 |
-| [@o3aries/scroller](packages/scroller/README.md) | 嵌套容器平滑滚动、智能居中和取消 |
-| [@o3aries/position](packages/position/src/index.ts) | 计算高亮范围和提示框位置 |
-| [@o3aries/observer](packages/observer/src/index.ts) | 监听布局变化和目标进入可见区域 |
-| [@o3aries/controller](packages/controller/src/index.ts) | 管理步骤下标和结束原因 |
-| [@o3aries/geometry](packages/geometry/src/index.ts) | 向量、矩形交点和贝塞尔曲线 |
-| [@o3aries/animation](packages/animation/src/index.ts) | 动画计时、缓动和取消 |
-| [@o3aries/shared](packages/shared/src/index.ts) | 创建 SVG 元素和图层 |
+| [@website-tour/core](packages/tour/src/tour.ts) | 组合模块，管理导览的挂载、切步与清理 |
+| [@website-tour/arrow](packages/arrow/src/index.ts) | 连接两个矩形，绘制 SVG 曲线和箭头尖 |
+| [@website-tour/mask](packages/mask/src/index.ts) | 遮罩挖孔、高亮过渡和点击控制 |
+| [@website-tour/popover](packages/popover/src/index.ts) | 提示内容、导航按钮和淡入动画 |
+| [@website-tour/scroller](packages/scroller/README.md) | 嵌套容器平滑滚动、智能居中和取消 |
+| [@website-tour/position](packages/position/src/index.ts) | 计算高亮范围和提示框位置 |
+| [@website-tour/observer](packages/observer/src/index.ts) | 监听布局变化和目标进入可见区域 |
+| [@website-tour/controller](packages/controller/src/index.ts) | 管理步骤下标和结束原因 |
+| [@website-tour/geometry](packages/geometry/src/index.ts) | 向量、矩形交点和贝塞尔曲线 |
+| [@website-tour/animation](packages/animation/src/index.ts) | 动画计时、缓动和取消 |
+| [@website-tour/shared](packages/shared/src/index.ts) | 创建 SVG 元素和图层 |
 
 ## 开发与验证
 
 | 命令 | 用途 |
 | --- | --- |
-| `pnpm --filter @o3aries/arrow build` | 单独构建箭头包，包名可替换 |
+| `pnpm --filter @website-tour/arrow build` | 单独构建箭头包，包名可替换 |
 | `pnpm build:packages` | 生成全部包的 ESM 文件和类型声明 |
 | `pnpm build` | 检查类型，构建所有包与静态演示页 |
 | `pnpm test:all` | 运行所有模块的单元测试 |
@@ -90,12 +90,12 @@ document.querySelector('#help')?.addEventListener('click', () => tour.start())
 
 ```sh
 pnpm build:packages
-pnpm --filter @o3aries/website-tour pack --pack-destination ./dist
+pnpm --filter @website-tour/core pack --pack-destination ./dist
 ```
 
 - 压缩包应包含主包 README、MIT 许可证 `LICENSE`、`dist/index.js`、`dist/index.d.ts` 和开发入口 `src/index.ts`。当前各包的 `files` 清单保留了 `dist` 与 `src`。
 - 主包的浏览器脚本可单独使用，但 npm 依赖和类型声明仍引用其他包。检查打包后的 `package.json`，确保 `workspace:*` 已替换为版本号，首次发布时先准备好对应版本的依赖包。
-- 公开发布前，确认 `@o3aries` 作用域的发布权限、各包版本、许可证与仓库地址。只对计划发布的包解除 `private`，保留工作区根目录的私有设置。
+- 公开发布前，确认 `@website-tour` 作用域的发布权限、各包版本、许可证与仓库地址。只对计划发布的包解除 `private`，保留工作区根目录的私有设置。
 
 ## 许可证
 

@@ -1,5 +1,5 @@
 {
-  "name": "@o3aries/website-tour",
+  "name": "@website-tour/core",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -25,12 +25,12 @@
     "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@o3aries/arrow": "workspace:*",
-    "@o3aries/controller": "workspace:*",
-    "@o3aries/mask": "workspace:*",
-    "@o3aries/observer": "workspace:*",
-    "@o3aries/popover": "workspace:*",
-    "@o3aries/position": "workspace:*",
-    "@o3aries/scroller": "workspace:*"
+    "@website-tour/arrow": "workspace:*",
+    "@website-tour/controller": "workspace:*",
+    "@website-tour/mask": "workspace:*",
+    "@website-tour/observer": "workspace:*",
+    "@website-tour/popover": "workspace:*",
+    "@website-tour/position": "workspace:*",
+    "@website-tour/scroller": "workspace:*"
   }
 }
