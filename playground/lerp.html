@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>线性插值 · Website Tour</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./lerp.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body>
+    <header>
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect x="2" y="2" width="23" height="23" rx="5" stroke="#4253df" stroke-width="3" fill="none"/>
+        <path d="M12 11 30 17 22 21 18 29Z" fill="#4253df" stroke="white" stroke-width="1.5"/>
+      </svg>
+      Website Tour <span>几何实验室</span>
+      <a href="./arrow.html">SVG 箭头</a>
+      <a href="./quadratic.html">二次曲线</a>
+    </header>
+    <main>
+      <h1>线性插值 <code>lerpPoint(a, b, t)</code></h1>
+      <p>两个点同时出发，分别从 A 走向 B、从 B 走向 C。进度相同时，哪个点走得更远？</p>
+      <section>
+        <div class="canvas">
+          <svg id="plot" viewBox="0 0 400 260" role="img" aria-label="AB 长 300，BC 长 100。彩色线段代表各自已走的距离。">
+            <defs>
+              <pattern id="dots" width="10" height="10" x="-5" y="-5" patternUnits="userSpaceOnUse">
+                <circle cx="5" cy="5" r=".6" fill="#c9d1e5"/>
+              </pattern>
+            </defs>
+            <rect width="400" height="260" fill="url(#dots)"/>
+            <g stroke="#b9c4da" stroke-width="2">
+              <line id="ab" x1="40" y1="220" x2="280" y2="40"/>
+              <line id="bc" x1="280" y1="40" x2="360" y2="100"/>
+            </g>
+            <g stroke-width="3.5">
+              <line id="walk-ab" stroke="#4253df"/>
+              <line id="walk-bc" stroke="#007968"/>
+            </g>
+            <g fill="#17263e" font-size="10">
+              <circle cx="40" cy="220" r="3"/><text x="16" y="241">A (40, 220)</text>
+              <circle cx="280" cy="40" r="3"/><text x="280" y="21" text-anchor="middle">B (280, 40)</text>
+              <circle cx="360" cy="100" r="3"/><text x="384" y="121" text-anchor="end">C (360, 100)</text>
+            </g>
+            <g fill="white" stroke-width="2.5">
+              <circle id="ref-ab" r="6" stroke="#4253df"/>
+              <circle id="ref-bc" r="6" stroke="#007968"/>
+            </g>
+            <g fill="#c54a1d" stroke="white" visibility="hidden">
+              <circle id="mine-ab" r="3.5"/>
+              <circle id="mine-bc" r="3.5"/>
+            </g>
+          </svg>
+          <div class="controls">
+            <button id="play">播放</button>
+            <label for="progress">进度 <code id="t"></code></label>
+            <input id="progress" type="range" min="0" max="100" value="25">
+          </div>
+        </div>
+        <aside>
+          <div class="ab">
+            <h2>A → B <span>全长 300</span></h2>
+            <dl><dt>已走</dt><dd id="length-ab"></dd>
+              <dt>参考点</dt><dd id="position-ab"></dd>
+              <dt>我的点</dt><dd id="answer-ab"></dd></dl>
+          </div>
+          <div class="bc">
+            <h2>B → C <span>全长 100</span></h2>
+            <dl><dt>已走</dt><dd id="length-bc"></dd>
+              <dt>参考点</dt><dd id="position-bc"></dd>
+              <dt>我的点</dt><dd id="answer-bc"></dd></dl>
+          </div>
+          <div>
+            <h2>对照结果</h2>
+            <output id="feedback"></output>
+          </div>
+        </aside>
+      </section>
+      <footer>第 13 题 · 打开 <code>packages/geometry/exercises/13-lerp.ts</code>。保存后，检查橙色点能否始终落在参考圆环的中心。 <a href="./index.html">返回矩形中心点</a></footer>
+    </main>
+    <script type="module" src="./lerp.ts"></script>
+  </body>
+</html>

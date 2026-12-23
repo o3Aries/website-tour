@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 410" role="img" aria-labelledby="title desc">
+  <title id="title">从矩形 A 指向矩形 B</title>
+  <desc id="desc">中心连线的虚线部分在矩形内部，只画从 A 右边的起点到 B 上边的终点之间的箭头。</desc>
+  <rect width="720" height="410" rx="12" fill="#f6f8fd"/>
+  <g fill="#e4e9ff" stroke="#4658d8" stroke-width="2">
+    <rect x="50" y="45" width="200" height="160"/>
+    <rect x="430" y="285" width="240" height="80"/>
+  </g>
+  <path d="M150 125L550 325" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/>
+  <circle cx="150" cy="125" r="4" fill="#17263e"/>
+  <circle cx="550" cy="325" r="4" fill="#17263e"/>
+  <g fill="#b13a10">
+    <path d="M250 175L470 285" stroke="#b13a10" stroke-width="4"/>
+    <circle cx="250" cy="175" r="6"/>
+    <path d="M470 285l-22 -2 8 -16Z"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="17" fill="#17263e">
+    <text x="150" y="104" text-anchor="middle">A (50, 40)</text>
+    <text x="562" y="332">B (250, 140)</text>
+    <text x="268" y="155" fill="#a0330d">start (100, 65)</text>
+    <text x="482" y="272" fill="#a0330d">end (210, 120)</text>
+  </g>
+</svg>

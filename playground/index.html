@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>矩形中心点 · Website Tour</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body>
+    <header>
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect x="2" y="2" width="23" height="23" rx="5" stroke="#4253df" stroke-width="3" fill="none"/>
+        <path d="M12 11 30 17 22 21 18 29Z" fill="#4253df" stroke="white" stroke-width="1.5"/>
+      </svg>
+      Website Tour <span>几何实验室</span>
+      <nav class="lab-links">
+        <a href="./tour.html">体验 Tour</a>
+        <a href="./arrow.html">SVG 箭头</a>
+        <a href="./lerp.html">线性插值</a>
+      </nav>
+    </header>
+    <main>
+      <h1>矩形中心点 <code>getCenter(rect)</code></h1>
+      <p>先在图上点出你认为的中心，再对照预期。每个小格代表 20 个单位。</p>
+      <nav aria-label="测试样例"></nav>
+      <section>
+        <svg id="plot" viewBox="-120 -80 480 340" role="img" aria-label="矩形坐标图，向右为 x 正方向，向下为 y 正方向">
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M0 20V0H20" fill="none" stroke="#dbe2ef"/>
+            </pattern>
+          </defs>
+          <rect x="-120" y="-80" width="480" height="340" fill="url(#grid)"/>
+          <path d="M-120 0H345l-5 -3m5 3-5 3M0 -80V245l-3 -5m3 5 3 -5" stroke="#78879f" fill="none"/>
+          <g fill="#52617a" font-size="10">
+            <text x="-15" y="14">0</text><text x="336" y="-8">x</text><text x="9" y="243">y</text>
+          </g>
+          <path id="box" fill="#616fff" fill-opacity=".16" stroke="#4253df" stroke-width="2"/>
+          <circle id="corner" r="3.5" fill="#4253df"/>
+          <text id="origin" fill="#2b38ae" font-size="10"></text>
+          <circle id="guess" r="4" fill="#d54b1b" stroke="white" visibility="hidden"/>
+          <circle id="actual" r="6" fill="#14815e" stroke="white" stroke-width="2" visibility="hidden"/>
+          <circle id="expected" r="9" fill="none" stroke="#4253df" stroke-width="2" visibility="hidden"/>
+        </svg>
+        <aside>
+          <h2>矩形参数</h2>
+          <code id="params"></code>
+          <div class="inputs">
+            <label>猜测 x<input id="x" type="number" step="0.5"></label>
+            <label>猜测 y<input id="y" type="number" step="0.5"></label>
+          </div>
+          <button id="reveal" aria-pressed="false">显示预期中心</button>
+          <div aria-live="polite">
+            <h2>函数返回值</h2>
+            <output id="result"></output>
+          </div>
+        </aside>
+      </section>
+      <footer>练习文件 <code>packages/geometry/src/index.ts</code></footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

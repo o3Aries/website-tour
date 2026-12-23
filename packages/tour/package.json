@@ -1,0 +1,26 @@
+{
+  "name": "@website-tour/tour",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build --config ../../vite.package.ts && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@website-tour/arrow": "workspace:*",
+    "@website-tour/controller": "workspace:*",
+    "@website-tour/mask": "workspace:*",
+    "@website-tour/observer": "workspace:*",
+    "@website-tour/popover": "workspace:*",
+    "@website-tour/position": "workspace:*",
+    "@website-tour/scroller": "workspace:*"
+  }
+}

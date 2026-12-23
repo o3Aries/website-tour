@@ -1,0 +1,44 @@
+{
+  "name": "website-tour",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite playground",
+    "typecheck": "tsc --noEmit",
+    "build": "pnpm typecheck && pnpm build:packages && vite build playground",
+    "exercise:09": "node --test --test-isolation=none packages/geometry/exercises/09-arrow.test.ts",
+    "exercise:13": "node --test --test-isolation=none packages/geometry/exercises/13-lerp.check.ts",
+    "exercise:14": "node --test --test-isolation=none packages/geometry/exercises/14-quadratic.check.ts",
+    "exercise:15": "node --test --test-isolation=none packages/geometry/exercises/15-cubic.check.ts",
+    "exercise:16": "node --test --test-isolation=none packages/geometry/exercises/16-tangent.check.ts",
+    "exercise:17": "node --test --test-isolation=none packages/geometry/exercises/17-angle.check.ts",
+    "exercise:18": "node --test --test-isolation=none packages/geometry/exercises/18-prefix.check.ts",
+    "test": "node --conditions=development --test --test-isolation=none packages/*/test/*.test.ts",
+    "test:all": "node --conditions=development --test --test-isolation=none packages/*/test/*.test.ts packages/geometry/exercises/*.test.ts packages/geometry/exercises/*.check.ts",
+    "test:browser": "pnpm build && node scripts/test-browser.mjs",
+    "test:watch": "node --conditions=development --test --watch packages/*/test/*.test.ts",
+    "build:tour": "pnpm --filter @website-tour/tour run build",
+    "build:packages": "pnpm --filter \"./packages/*\" run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@website-tour/animation": "workspace:*",
+    "@website-tour/arrow": "workspace:*",
+    "@website-tour/controller": "workspace:*",
+    "@website-tour/geometry": "workspace:*",
+    "@website-tour/mask": "workspace:*",
+    "@website-tour/observer": "workspace:*",
+    "@website-tour/popover": "workspace:*",
+    "@website-tour/position": "workspace:*",
+    "@website-tour/scroller": "workspace:*",
+    "@website-tour/shared": "workspace:*",
+    "@website-tour/tour": "workspace:*",
+    "playwright-core": "1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

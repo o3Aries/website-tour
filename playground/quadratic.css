@@ -1,0 +1,18 @@
+#plot text { font: bold 11px system-ui; }
+#control { cursor: grab; touch-action: none; }
+#control:active { cursor: grabbing; }
+#control:hover rect { fill: #4253df; }
+#control:focus-visible { outline-offset: -3px; }
+.row, .toggle { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+aside .row:last-child { justify-content: space-between; padding: 0; border: 0; }
+#reset { padding: 6px 14px; }
+.toggle input { margin: 0; width: 16px; height: 16px; accent-color: #4253df; }
+#p-value { color: #4253df; }
+#q-value { color: #007968; }
+#r-value { color: #ad401a; }
+#my-value { color: #17263e; }
+#feedback { margin-top: 12px; }
+@media (max-width: 800px) {
+  #plot text { font-size: 13px; }
+  #control text { font-size: 11px; }
+}
