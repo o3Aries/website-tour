@@ -1,12 +1,22 @@
 import { animate, easeInOut, type Easing } from '@website-tour/animation'
 
+/** Timing for the popover entrance, independent of scrolling and highlighting. */
 export interface PopoverOptions {
+  /** Time in ms to wait before fading in. Defaults to 0. */
   delay?: number
+  /** Fade duration in ms. Defaults to 160. Set to 0 to skip the fade. */
   duration?: number
+  /** Maps fade progress to opacity. Defaults to `easeInOut`. */
   easing?: Easing
 }
 
-/** 只改变透明度，定位时始终可以测量气泡的真实尺寸。 */
+/**
+ * Fade in a popover while keeping it measurable for positioning.
+ * @param element - Mounted panel whose computed opacity is the final opacity.
+ * @param options - Delay, duration, and easing for this entrance.
+ * @param onFinish - Runs after restoring the original inline styles on completion.
+ * @returns A function that cancels the fade and restores the styles without calling `onFinish`.
+ */
 export function fadeInPopover(element: HTMLElement, options: PopoverOptions = {}, onFinish?: () => void) {
   const { visibility, opacity } = element.style
   const end = Number(getComputedStyle(element).opacity)
@@ -31,23 +41,42 @@ export function fadeInPopover(element: HTMLElement, options: PopoverOptions = {}
   }
 }
 
+/** Content and navigation callbacks supplied to a popover renderer. */
 export interface PopoverContent {
+  /** Visible heading and accessible name of the dialog. */
   title: string
+  /** Plain text or a factory that creates a new HTML element for the body. */
   content?: string | (() => HTMLElement)
+  /** Zero-based step index. The visible counter starts at one. */
   index: number
+  /** Number of steps, used for the counter and the final button label. */
   total: number
+  /** Handle a click on the previous button, hidden on the first step. */
   prev: () => void
+  /** Handle a click on the next or finish button. */
   next: () => void
+  /** Handle a click on the close button. */
   close: () => void
+  /** Override any of the four navigation labels. The built-in labels are in Chinese. */
   labels?: Partial<Record<'prev' | 'next' | 'finish' | 'close', string>>
+  /** CSS background color for the primary button. Defaults to `#4346ce`. */
   accent?: string
 }
 
+/** Mounted panel and cleanup contract for built-in and custom popovers. */
 export interface Popover {
+  /** Fixed-position panel. The tour measures it and sets its `left` and `top` styles. */
   element: HTMLElement
+  /** Release resources owned by the popover and remove its element. */
   destroy(): void
 }
 
+/**
+ * Create the default dialog for one step and append it to the container.
+ * @param container - Parent for the fixed-position dialog.
+ * @param state - Content, step counter, button labels, and navigation handlers.
+ * @returns A mounted popover ready for positioning and animation.
+ */
 export function createPopover(container: HTMLElement, state: PopoverContent): Popover {
   const { title, content, index, total, accent = '#4346ce' } = state
   const labels = { prev: '上一步', next: '下一步', finish: '完成', close: '关闭引导', ...state.labels }

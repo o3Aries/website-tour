@@ -1,11 +1,20 @@
 const focusable = 'a[href],button,input,select,textarea,[tabindex],[contenteditable=true]'
 
+/**
+ * Check whether the focused control needs the arrow keys for editing.
+ * @param target - Event target to inspect.
+ */
 export function isEditing(target: EventTarget | null) {
   return target instanceof HTMLElement &&
     (target.isContentEditable || !!target.closest('input,textarea,select'))
 }
 
-/** Tab 在气泡和允许交互的目标之间循环。 */
+/**
+ * Cycle keyboard focus through the popover and any interactive target.
+ * @param panel - Popover to focus when no controls are available.
+ * @param target - Highlighted element, or `null` to keep focus in the popover.
+ * @param backwards - Move in reverse order for Shift+Tab.
+ */
 export function moveFocus(panel: HTMLElement, target: Element | null, backwards: boolean) {
   const nodes = [...panel.querySelectorAll<HTMLElement>(focusable)]
   if (target instanceof HTMLElement) nodes.push(target)

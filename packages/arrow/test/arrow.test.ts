@@ -36,7 +36,7 @@ test('线身沿曲线收短，尖端和原路径保持不变', () => {
     const shaft = trimShaft(prefix, 8)!
     assert.ok(Math.abs(getDistance(shaft[3], prefix[3]) - 8) < 0.01)
     assert.deepEqual(shaft[0], prefix[0])
-    // 前段的第一个控制点仍位于原来的 AB 上，可由此还原实际截取比例。
+    // The first control point stays on AB, so its position gives the split parameter.
     const u = (shaft[1].x - prefix[0].x) / (prefix[1].x - prefix[0].x)
     const expected = curveFrame(prefix, u).prefix
     shaft.forEach((point, index) => assert.ok(getDistance(point, expected[index]!) < 1e-9))

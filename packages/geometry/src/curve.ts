@@ -1,16 +1,25 @@
 import type { Point } from './index.ts'
 
+/** A cubic Bézier curve defined by a start point, two control points, and an end point. */
 export type Cubic = readonly [Point, Point, Point, Point]
 
+/** Interpolate between two points, preserving the exact endpoints at 0 and 1. */
 function lerp(a: Point, b: Point, t: number): Point {
   if (t === 0) return a
   if (t === 1) return b
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
 }
 
-/** 六次插值同时得到前段曲线和尖端的旋转角度。 */
+/**
+ * Split a cubic Bézier curve and compute the tangent direction at the split.
+ * @param curve - Four ordered points defining the cubic Bézier curve.
+ * @param progress - Curve parameter clamped to [0, 1]. Equal increments can cover different distances.
+ * @returns The leading segment and its terminal tangent angle.
+ */
 export function curveFrame([a, b, c, d]: Cubic, progress: number): {
+  /** Control points for the segment from the start to the current parameter. */
   prefix: Cubic
+  /** Clockwise degrees from the positive x-axis in screen space, or `null` when the derivative vanishes. */
   angle: number | null
 } {
   const t = Math.max(0, Math.min(1, progress))

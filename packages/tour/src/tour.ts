@@ -8,20 +8,34 @@ import { createScroller, type ScrollOptions } from '@website-tour/scroller'
 import { isEditing, moveFocus } from './keyboard.ts'
 import { lockScroll } from './scroll-lock.ts'
 
+/** A CSS selector, an element, or a function that looks up the element when the step opens. */
 export type Target = string | Element | (() => Element | null)
+/** Defaults shared by the tour and its steps. A step overrides only the fields it specifies. */
 interface StepOptions {
+  /** Preferred side of the target. Defaults to `bottom` and falls back to a side with more space. */
   placement?: Placement
+  /** Requested gap between the highlight and popover in px. Defaults to 90 with an arrow or 16 without. */
   gap?: number
+  /** Space around each edge of the target in px. Defaults to 6. Negative values count as zero. */
   padding?: number
+  /** Arrow style and drawing options. Set to `false` to hide the arrow. */
   arrow?: ArrowOptions | false
+  /** Backdrop and highlight options. Set to `false` to remove the mask for this step. */
   mask?: MaskOptions | false
+  /** Popover fade-in timing, independent of the highlight transition. */
   popover?: PopoverOptions
+  /** CSS color for the primary navigation button. Defaults to `#4346ce`. */
   accent?: string
+  /** Scroll the target into view when needed. Pass options to customize scrolling or `false` to disable it. */
   scrollIntoView?: boolean | ScrollOptions
 }
+/** A single stop in a tour. Omit `target` for a centered welcome or finish screen. */
 export interface Step extends StepOptions {
+  /** Element to highlight. A specified target that cannot be measured ends the tour with `missing`. */
   target?: Target
+  /** Heading and accessible name of the default popover. */
   title: string
+  /** Plain text or a factory returning a fresh HTML element. Strings are never parsed as HTML. */
   content?: PopoverContent['content']
 }
 
@@ -29,27 +43,47 @@ type Arrow = Pick<ReturnType<typeof createArrow>, 'update' | 'destroy'>
 type Mask = Pick<ReturnType<typeof createMask>, 'update' | 'destroy'> &
   Partial<Pick<ReturnType<typeof createMask>, 'transitionTo' | 'current'>>
 
+/** Steps, shared defaults, callbacks, and optional replacements for the built-in modules. */
 export interface TourOptions extends StepOptions {
+  /** Ordered steps. Supply at least one. All step indices start at zero. */
   steps: readonly Step[]
+  /** Override any of the default `prev`, `next`, `finish`, and `close` labels. */
   labels?: PopoverContent['labels']
+  /** Close when the user clicks the shaded backdrop. Defaults to `true`. */
   closeOnBackdrop?: boolean
-  /** 默认锁定背景滚动，仍允许切换步骤时自动定位和气泡内部滚动。 */
+  /** Lock background scrolling while allowing automatic scrolling and scrolling inside the popover. Defaults to `true`. */
   lockScroll?: boolean
+  /** Enable Left, Right, and Escape shortcuts. Defaults to `true`. The mask still manages Tab focus when disabled. */
   keyboard?: boolean
+  /** CSS stacking level of the tour overlay. Defaults to 2147483646. */
   zIndex?: number
+  /**
+   * Called with the zero-based index and step once scrolling, highlighting, and fading finish.
+   * The arrow may still be drawing. Steps skipped during entry do not trigger this callback.
+   */
   onStep?: (index: number, step: Step) => void
+  /** Called after cleanup with `complete`, `close`, `missing`, or `destroy`. */
   onEnd?: (reason: EndReason) => void
+  /** Replace individual modules. Omitted entries keep their built-in implementations. */
   modules?: Partial<{
+    /** Create the step controller with the step count and navigation callbacks. */
     controller: typeof createController
+    /** Create a scroller for this tour. It must support cancellation when the step changes. */
     scroller: typeof createScroller
+    /** Mount an arrow layer in the container and return its update and cleanup methods. */
     arrow: (container: HTMLElement) => Arrow
+    /** Mount the mask and call `onBackdrop` when the shaded area is clicked. */
     mask: (container: HTMLElement, onBackdrop: () => void) => Mask
+    /** Mount a popover for the current step and return its element and cleanup method. */
     popover: typeof createPopover
+    /** Compute viewport coordinates and the actual placement of the popover. */
     position: typeof placePopover
+    /** Report layout changes and return a function that stops observation. */
     observe: typeof observeLayout
   }>
 }
 
+/** Resolve the current element again when a framework replaces a target node. */
 function resolveTarget(target?: Target) {
   if (typeof target === 'string') return document.querySelector(target)
   if (typeof target === 'function') return target()
@@ -61,7 +95,7 @@ function getScrollOptions(target: Element, panel: HTMLElement, padding: number, 
   const config = { ...options, block: options.block ?? 'smart', margin }
   if (config.block !== 'smart') return config
 
-  // 居中后至少有一侧能放下气泡，否则只滚动必要的距离。
+  // Fall back to minimal scrolling if centering leaves no room for the popover.
   const { target: rect, viewport, box } = measure(target, panel)
   if (!rect) return config
   const vertical = (viewport.height - rect.height) / 2 - margin
@@ -70,12 +104,18 @@ function getScrollOptions(target: Element, panel: HTMLElement, padding: number, 
   return config
 }
 
+/** Allow a step to disable a feature or re-enable it with local options. */
 function mergeOptions<T extends object>(base?: T | false, local?: T | false): T | false {
   if (local === false || (base === false && local === undefined)) return false
   return { ...base, ...local } as T
 }
 
-/** 组合各个模块，创建实例时不访问 DOM，调用 start 才挂载。 */
+/**
+ * Create a tour. The built-in modules wait until `start()` to mount the overlay.
+ * @param options - Steps, default styles, callbacks, and module overrides.
+ * @returns A reusable tour handle. Call `destroy()` when its owner unmounts.
+ * @throws RangeError if the built-in controller receives an empty step list.
+ */
 export function createTour(options: TourOptions) {
   const steps = [...options.steps]
   const modules = {
@@ -97,6 +137,7 @@ export function createTour(options: TourOptions) {
   const scroller = modules.scroller()
   const controller = modules.controller(steps.length, show, finish)
 
+  /** Release step-specific resources but keep the mask for the next transition. */
   function clearStep() {
     scroller.cancel()
     stopFade?.()
@@ -111,6 +152,7 @@ export function createTour(options: TourOptions) {
     target = null
   }
 
+  /** Remove the overlay and restore focus before notifying the caller. */
   function finish(reason: EndReason) {
     try {
       clearStep()
@@ -166,6 +208,7 @@ export function createTour(options: TourOptions) {
     return root
   }
 
+  /** Reuse the mask between steps so its cutout can move continuously. */
   function syncMask(container: HTMLElement, maskOptions: MaskOptions | false) {
     interactive = !!maskOptions && !!maskOptions.allowInteraction
     if (maskOptions && !mask) {
@@ -179,6 +222,7 @@ export function createTour(options: TourOptions) {
     }
   }
 
+  /** Resolve and mount a step, then coordinate scrolling and the two entry transitions. */
   function show(index: number) {
     clearStep()
     const step = steps[index]!
@@ -213,7 +257,7 @@ export function createTour(options: TourOptions) {
 
     function draw({ target: rect, box, viewport }: Layout, animate = false) {
       if (target && (!target.isConnected || !rect?.width || !rect.height)) {
-        // 页面框架可能在同一帧用新节点替换旧目标。
+        // A framework may replace the target in the same frame.
         const next = resolveTarget(step.target)
         if (next && next !== target && next.isConnected && next.getClientRects().length) controller.start(index)
         else controller.missing()
@@ -231,7 +275,7 @@ export function createTour(options: TourOptions) {
       }
     }
 
-    // 三个动画各自推进。箭头与目标交互需要等两端位置稳定。
+    // Wait for scrolling, the highlight, and the popover before drawing the arrow and enabling interaction.
     function finishEntry() {
       if (phase !== 'entering' || !root || popover?.element !== panel) return
       if (scroller.running || !maskReady || !popoverReady) return
@@ -271,14 +315,14 @@ export function createTour(options: TourOptions) {
       const layout = measure(target, panel)
       draw(layout)
       if (paint !== draw) return
-      // 滚动中及时更新气泡位置。高亮在自己的过渡完成后才交给 draw 跟随。
+      // Track the popover during scrolling. The mask tracks its own destination until it settles.
       stopWatching = modules.observe(target, panel, draw)
       panel.style.visibility = visibility
       const cancel = fadeInPopover(panel, popoverOptions, () => {
         popoverReady = true
         finishEntry()
       })
-      // 即时动画可能在 onStep 中同步切换了步骤。
+      // An instant transition can trigger a synchronous step change inside onStep.
       if (popover?.element !== panel) return
       stopFade = cancel
       if (mask) startHighlight(mask, layout.target)
@@ -294,7 +338,7 @@ export function createTour(options: TourOptions) {
     const done = scroller.scrollTo(target, getScrollOptions(target, panel, padding, config))
     if (!scroller.running) return reveal()
 
-    // 暂停在当前帧并拦截点击，等目标露出后从这里直接过渡。
+    // Freeze the cutout and block clicks until the next target comes into view.
     mask?.update(mask.current ?? null, movingMask)
     stopWatching = observeEntry(target, reveal)
     void done.then(result => {
@@ -309,17 +353,32 @@ export function createTour(options: TourOptions) {
   }
 
   return {
+    /** Zero-based current step index, or `-1` while the tour is inactive. */
     get index() { return controller.index },
+    /**
+     * Start or restart the tour once the page is ready.
+     * @param index - Zero-based starting step. Defaults to 0. Invalid indices are ignored.
+     */
     start: controller.start,
+    /** Advance one step. Advancing past the last step completes the tour. */
     next: controller.next,
+    /** Move back one step. Has no effect on the first step. */
     prev: controller.prev,
+    /**
+     * Jump to a different step while the tour is active.
+     * @param index - Zero-based destination. Invalid indices are ignored.
+     */
     goTo: controller.goTo,
+    /** Close the current tour. Call `start()` to open it again. */
     close: controller.close,
+    /** End the tour and permanently disable this instance. */
     destroy: controller.destroy,
+    /** Remeasure the visible step and reposition its layers without replaying the entry animation. */
     refresh() {
       if (popover) paint?.(measure(target, popover.element))
     },
   }
 }
 
+/** Navigation and lifecycle methods returned by `createTour`. */
 export type Tour = ReturnType<typeof createTour>

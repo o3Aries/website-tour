@@ -6,22 +6,49 @@ import { createLayer, svg } from '@website-tour/shared'
 import { animate, type Easing } from '@website-tour/animation'
 import { trimShaft } from './shaft.ts'
 
+/** Style, geometry, and animation settings for an SVG arrow. */
 export interface ArrowOptions {
+  /** CSS color shared by the shaft and head. Defaults to `#fff`. */
   color?: string
+  /** Shaft stroke width in px. Defaults to 3. */
   width?: number
+  /** SVG `stroke-dasharray` value, for example `6 5`. Omit for a solid line. */
   dash?: string
+  /** Draw duration in ms. Defaults to 420. Set to 0 for an instant arrow. */
   duration?: number
+  /** Maps elapsed progress to the Bézier parameter. Defaults to linear interpolation. */
   easing?: Easing
+  /** Distance in px from the source edge to the start of the shaft. Defaults to 5. */
   gapStart?: number
+  /** Distance in px from the arrow tip to the target edge. Defaults to 5. */
   gapEnd?: number
-  /** 两个控制点沿法向偏移的像素，0 为直线。 */
+  /**
+   * Signed perpendicular offset of both control points in px. Use 0 for a straight line.
+   * Defaults to 42% of the distance between the adjusted endpoints, capped at 34 px.
+   */
   bend?: number
+  /**
+   * Override `bend` by supplying the two interior control points of a cubic Bézier curve.
+   * @param start - Source point after applying `gapStart`.
+   * @param end - Tip position after applying `gapEnd`.
+   * @returns Control points in order from source to target.
+   */
   controls?: (start: Point, end: Point) => readonly [Point, Point]
-  /** 局部坐标中的箭头朝右，尖端在 (width, height / 2)。 */
+  /**
+   * Build the SVG path for a right-facing head. Place the tip at `(width, height / 2)`.
+   * @param width - Local head width in px.
+   * @param height - Local head height in px.
+   * @returns SVG path data for the `d` attribute. An empty string hides the head.
+   */
   head?: (width: number, height: number) => string
+  /** Width of the arrowhead in px. Defaults to 16. */
   headWidth?: number
+  /** Height of the arrowhead in px. Defaults to 13. */
   headHeight?: number
-  /** 线身末端与尖端的距离，默认收进箭头宽度的一半。 */
+  /**
+   * Straight-line distance in px from the shaft endpoint to the tip.
+   * Defaults to half the larger of `headWidth` and `width`. Set to 0 to draw the shaft to the tip.
+   */
   headInset?: number
 }
 
@@ -30,6 +57,13 @@ function overlapOrTouch(a: Rect, b: Rect) {
     a.y <= b.y + b.height && b.y <= a.y + a.height
 }
 
+/**
+ * Connect the facing edges of two rectangles with a cubic Bézier curve.
+ * @param from - Source rectangle in the same coordinate system as `to`.
+ * @param to - Destination rectangle.
+ * @param options - Endpoint gaps and curve controls.
+ * @returns Four Bézier points, or `null` for invalid, touching, overlapping, or insufficiently separated rectangles.
+ */
 export function connectRects(from: Rect, to: Rect, options: ArrowOptions = {}): Cubic | null {
   if (overlapOrTouch(from, to)) return null
 
@@ -51,7 +85,7 @@ export function connectRects(from: Rect, to: Rect, options: ArrowOptions = {}): 
   const direction = getVector(a, d)
   const length = getMagnitude(direction)
   const bend = options.bend ?? Math.min(34, length * 0.42)
-  // 沿垂直于 AD 的单位向量，将两个控制点偏移同样的距离。
+  // Offset both control points along the same unit normal.
   const offsetX = -direction.y / length * bend
   const offsetY = direction.x / length * bend
   const control = (t: number) => ({
@@ -66,7 +100,11 @@ function defaultHead(width: number, height: number) {
   return `M0 0L${width} ${mid}L0 ${height}L${width / 5} ${mid}Z`
 }
 
-/** 单独使用时，传入两个 getBoundingClientRect() 的返回值即可。 */
+/**
+ * Mount an SVG arrow layer. Call `update()` to draw the first arrow.
+ * @param container - Element that will contain the fixed SVG layer.
+ * @returns The layer, a drawing method, and a cleanup method.
+ */
 export function createArrow(container: HTMLElement) {
   const element = createLayer('arrow')
   const line = svg('path', { fill: 'none', 'stroke-linecap': 'round' })
@@ -105,7 +143,7 @@ export function createArrow(container: HTMLElement) {
         line.removeAttribute('d')
       }
       head.style.visibility = visible ? 'visible' : 'hidden'
-      // 起笔时随线段长大，避免箭头尾部退进气泡里。
+      // Scale the head up as the shaft grows so it stays clear of the popover.
       const scale = width > 0 ? Math.min(1, getDistance(prefix[0], tip) / width) : 1
       head.setAttribute('transform',
         `translate(${tip.x} ${tip.y}) rotate(${angle ?? 0}) scale(${scale}) translate(${-width} ${-height / 2})`)
@@ -113,8 +151,17 @@ export function createArrow(container: HTMLElement) {
   }
 
   return {
+    /** SVG layer attached to the container. */
     element,
+    /**
+     * Replace the current arrow. Pass two `getBoundingClientRect()` results to connect DOM elements.
+     * @param from - Source rectangle in viewport coordinates.
+     * @param to - Destination rectangle in viewport coordinates.
+     * @param options - Shape, stroke, gaps, and animation settings.
+     * @param play - Replay the draw animation by default. Pass `false` when tracking layout changes.
+     */
     update,
+    /** Cancel any active animation and remove the SVG layer. */
     destroy() {
       stop?.()
       element.remove()

@@ -10,7 +10,7 @@ const preview = byId('preview')
 const arrow = createArrow(preview)
 let tour: Tour | undefined
 
-// 风景编辑器的状态完全独立于引导。导出的 SVG 只包含明信片。
+// Keep the tour separate from the editor so the exported SVG contains only the postcard.
 for (const [x, y, scale] of [
   [7, 214, 1.5], [26, 225, 1.1], [42, 231, 1.5], [63, 235, 0.8], [83, 243, 0.55],
   [109, 258, 0.6], [124, 268, 0.36], [148, 274, 0.53], [170, 281, 0.27],
@@ -56,7 +56,7 @@ byId('save').onclick = () => {
 const inks = ['#ffda59', '#ffffff', '#69edca', '#ff806c']
 const settings = { line: 0, tip: 0, inks: 0 }
 const heads = [
-  undefined, // 使用箭头模块的默认尖端
+  undefined, // Use the default arrowhead.
   (w: number, h: number) => 'M0 0L' + w + ' ' + h / 2 + 'L0 ' + h + 'Z',
   (w: number, h: number) => {
     const r = Math.min(w, h) / 2

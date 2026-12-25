@@ -94,7 +94,7 @@ async function checkModules(page) {
   const names = ['geometry', 'shared', 'controller', 'animation', 'arrow', 'mask', 'popover', 'observer', 'position', 'scroller']
   const sources = await Promise.all(names.map(async name =>
     [name, await readFile('packages/' + name + '/dist/index.js', 'utf8')]))
-  // 用 Blob URL 模拟只拷贝一个 JS 文件。缺失的相对导入或裸包名会让加载直接失败。
+  // Load each bundle through a Blob URL to catch unresolved imports in the standalone build.
   const result = await page.evaluate(async files => {
     const parts = {}
     for (const [name, code] of files) {
@@ -315,7 +315,7 @@ async function checkScrollPadding(page) {
   assert.ok(Math.abs(top + height / 2 - middle - 5) <= 1, '向上居中时应计入目标上方 10px 滚动偏移')
   assert.equal(top, (await page.locator('#above').boundingBox()).y - 28)
   assert.equal(await page.getAttribute('#above', 'style'), before)
-  // 已经完整可见，但不在正中间。
+  // The target is fully visible but off center.
   const y = await page.evaluate(() => {
     scrollBy(0, 100)
     return scrollY
@@ -459,7 +459,7 @@ async function checkMovingTarget(page, fromTarget) {
       const rect = item.getBoundingClientRect()
       samples.push({ scroll: list.scrollTop, visible, x: box.x, width: box.width, height: box.height, error: Math.abs(box.y - rect.top + 6) })
       if (box.width && path.style.pointerEvents === 'none') throw new Error('滚动期间高亮允许点击穿透')
-      // 在本帧的滚动和遮罩回调全部执行完后采样，避免读到两个回调之间的坐标。
+      // Sample after both frame callbacks to avoid mixing scroll and mask positions from different frames.
       await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)))
     }
     const result = { samples, steps, end: list.scrollTop, interaction: path.style.pointerEvents }

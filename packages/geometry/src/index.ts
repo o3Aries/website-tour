@@ -1,8 +1,25 @@
-export type Point = Readonly<{ x: number; y: number }>;
+/** A position in a two-dimensional coordinate system. */
+export type Point = Readonly<{
+  /** Horizontal coordinate, increasing to the right in screen space. */
+  x: number;
+  /** Vertical coordinate, increasing downward in screen space. */
+  y: number;
+}>;
 
-export type Size = Readonly<{ width: number; height: number }>;
+/** Dimensions in the same units as the associated coordinates. */
+export type Size = Readonly<{
+  /** Horizontal extent. */
+  width: number;
+  /** Vertical extent. */
+  height: number;
+}>;
+/** Axis-aligned rectangle with its origin at the top-left corner. */
 export type Rect = Point & Size;
 
+/**
+ * Return the midpoint of a rectangle, preserving fractional coordinates.
+ * @param rect - Top-left position and dimensions.
+ */
 export function getCenter(rect: Rect): Point {
   const { x, y, width, height } = rect;
 
@@ -12,10 +29,15 @@ export function getCenter(rect: Rect): Point {
   };
 }
 
-/** 向量的 x 和 y 分别表示两个方向的位移。 */
+/** Horizontal and vertical displacement, expressed as `x` and `y` components. */
 export type Vector = Point;
 
-/** 箭头从 from 指向 to。返回水平和竖直位移，向右、向下为正。 */
+/**
+ * Compute the displacement from one point to another.
+ * @param from - Origin of the vector.
+ * @param to - Destination of the vector.
+ * @returns The signed component differences `to - from`.
+ */
 export function getVector(from: Point, to: Point): Vector {
   const { x: fromX, y: fromY } = from;
   const { x: toX, y: toY } = to;
@@ -25,14 +47,28 @@ export function getVector(from: Point, to: Point): Vector {
   };
 }
 
+/**
+ * Return the Euclidean length of a vector.
+ * @param vector - Horizontal and vertical displacement.
+ */
 export function getMagnitude(vector: Vector): number {
   return Math.hypot(vector.x, vector.y);
 }
 
+/**
+ * Return the straight-line distance between two points.
+ * @param a - First point.
+ * @param b - Second point in the same coordinate system.
+ */
 export function getDistance(a: Point, b: Point): number {
   return getMagnitude(getVector(a, b));
 }
 
+/**
+ * Multiply both vector components by a scalar.
+ * @param vector - Displacement to scale.
+ * @param scalar - Scale factor. A negative factor reverses the direction.
+ */
 export function scale(vector: Vector, scalar: number): Vector {
   return {
     x: vector.x * scalar,
@@ -40,12 +76,15 @@ export function scale(vector: Vector, scalar: number): Vector {
   };
 }
 
-/** 保留方向，将非零向量的长度变为 1。零向量没有方向，返回新的零向量。 */
+/**
+ * Return a unit vector in the same direction, or a new zero vector for zero input.
+ * @param vector - Vector to normalize.
+ */
 export function normalize(vector: Vector): Vector {
   const max = Math.max(Math.abs(vector.x), Math.abs(vector.y));
   if (max === 0) return { x: 0, y: 0 };
 
-  // 等比例缩放后，模长在 1 和 √2 之间。直接做除法，避免极小数的倒数溢出。
+  // Keep the scaled length in [1, √2]. Divide directly to avoid overflowing the reciprocal of a tiny value.
   const scaled = { x: vector.x / max, y: vector.y / max };
   const magnitude = getMagnitude(scaled);
   return {
@@ -54,7 +93,11 @@ export function normalize(vector: Vector): Vector {
   };
 }
 
-/** 将位移加到起点上，得到新位置。 */
+/**
+ * Return a new point offset by the given displacement.
+ * @param point - Starting position.
+ * @param vector - Displacement to add to the starting position.
+ */
 export function translate(point: Point, vector: Vector): Point {
   return {
     x: point.x + vector.x,
@@ -62,14 +105,20 @@ export function translate(point: Point, vector: Vector): Point {
   };
 }
 
-/** 正距离最多走到终点，负距离反向移动。两点重合时保持原位。 */
+/**
+ * Move along the line through two points. Coincident points stay in place.
+ * @param from - Starting position.
+ * @param to - Destination that limits forward movement.
+ * @param distance - Signed distance in coordinate units. Negative values move away from the destination.
+ * @returns A new point that never overshoots the destination in the forward direction.
+ */
 export function moveTowards(from: Point, to: Point, distance: number): Point {
   const offset = getVector(from, to);
   const remaining = getMagnitude(offset);
   if (remaining === 0 || distance === 0) return { x: from.x, y: from.y };
   if (distance >= remaining) return { x: to.x, y: to.y };
 
-  // 异号的极大坐标相减可能溢出。先将两点同时减半，方向保持不变。
+  // Halve both endpoints before subtraction if opposite signs caused overflow. This preserves direction.
   const direction = Number.isFinite(remaining)
     ? normalize(offset)
     : normalize(getVector(scale(from, 0.5), scale(to, 0.5)));
@@ -77,7 +126,12 @@ export function moveTowards(from: Point, to: Point, distance: number): Point {
   return translate(from, scale(direction, distance));
 }
 
-/** 从矩形中心向目标发射射线。宽高非正或目标与中心重合时，返回 null。 */
+/**
+ * Intersect the rectangle boundary with a ray from its center toward a point.
+ * @param rect - Rectangle with positive width and height.
+ * @param target - Point defining the direction. It may lie inside the rectangle.
+ * @returns The boundary point, or `null` for nonpositive dimensions or a target at the center.
+ */
 export function getRectIntersection(rect: Rect, target: Point): Point | null {
   if (rect.width <= 0 || rect.height <= 0) return null;
 

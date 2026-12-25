@@ -1,19 +1,35 @@
 import { animate, easeInOut, type Easing } from '@website-tour/animation'
 import { plan, type Alignment } from './plan.ts'
 
+/** How to bring an element into view across nested scroll containers. */
 export interface ScrollOptions {
+  /** Animate by default (`smooth`). Use `instant` to jump directly to the destination. */
   behavior?: 'smooth' | 'instant'
+  /** Vertical alignment. The default `smart` keeps fully visible targets in place and otherwise aims to center them. */
   block?: Alignment
+  /** Horizontal alignment. Defaults to `nearest` to minimize horizontal movement. */
   inline?: ScrollLogicalPosition
-  /** 在目标原有 scroll-margin 外额外预留的像素。 */
+  /**
+   * Extra clearance in px per side, added to CSS `scroll-margin`. Defaults to 0.
+   * A tour also reserves its highlight padding plus 12 px.
+   */
   margin?: number
+  /** Smooth scroll duration in ms. Defaults to 400. Use 0 for immediate positioning. */
   duration?: number
+  /** Maps elapsed progress to scroll progress across all containers. Defaults to `easeInOut`. */
   easing?: Easing
 }
 
+/**
+ * `finished` includes targets already in view. `cancelled` means a stop or replacement.
+ * `missing` means the target is detached or has no layout box.
+ */
 export type ScrollResult = 'finished' | 'cancelled' | 'missing'
 
-/** 每个实例同时只执行一次滚动。新请求会取消上一次并从当前坐标出发。 */
+/**
+ * Create an independent scroller. A new request cancels the previous one on this instance.
+ * @returns Controls for scrolling, cancellation, and checking whether a request is active.
+ */
 export function createScroller() {
   let cancelCurrent: (() => void) | undefined
 
@@ -57,7 +73,7 @@ export function createScroller() {
           if (cancelCurrent !== abort) return
           apply(moves, progress)
           if (t === 1) {
-            // 图片等内容可能在途中撑开布局，结束前再检查一次目标位置。
+            // Measure again after scrolling in case late-loading content shifted the target.
             if (animated) apply(measure(), 1)
             finish('finished')
           }
@@ -70,7 +86,20 @@ export function createScroller() {
     })
   }
 
-  return { scrollTo, cancel, get running() { return !!cancelCurrent } }
+  return {
+    /**
+     * Bring a target into view from the current scroll positions.
+     * @param target - Mounted element with a layout box.
+     * @param options - Alignment, clearance, and animation settings.
+     * @returns A promise resolving to `finished`, `cancelled`, or `missing`.
+     */
+    scrollTo,
+    /** Stop at the current position and resolve the active request with `cancelled`. */
+    cancel,
+    /** Whether a scroll request is still in progress. */
+    get running() { return !!cancelCurrent }
+  }
 }
 
+/** Scroll controls returned by `createScroller`. */
 export type Scroller = ReturnType<typeof createScroller>

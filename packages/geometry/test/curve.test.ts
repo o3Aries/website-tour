@@ -6,7 +6,7 @@ const curve: Cubic = [{ x: 1, y: 4 }, { x: -25, y: 30 }, { x: 50, y: 100 }, { x:
 
 test('curveFrame · 在 101 个采样点验证前段控制点、曲线位置和切线角度', () => {
   const arch: Cubic = [{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 100, y: 100 }, { x: 100, y: 0 }]
-  // 用这条对称曲线的多项式和导数独立验证逐层插值的结果。
+  // Use the polynomial and derivative of this symmetric curve to check the interpolation independently.
   for (let i = 0; i <= 100; i++) {
     const t = i / 100
     const { prefix: [a, b, c, end], angle } = curveFrame(arch, t)

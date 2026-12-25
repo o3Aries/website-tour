@@ -23,7 +23,7 @@ for (const [x, y, expectedX, expectedY] of [
   [150, 70, 100, 50],
   [70, -30, 60, 0],
   [150, 90, 100, 60],
-  [60, 35, 100, 55], // 目标在矩形内部，射线仍应延伸到边界
+  [60, 35, 100, 55], // The ray reaches the boundary even when the target lies inside the rectangle.
 ] as const) {
   test(`getRectIntersection · 朝 (${x}, ${y}) 发射的射线与边界相交`, () => {
     const hit = getRectIntersection(rect, { x, y })

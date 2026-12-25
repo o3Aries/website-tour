@@ -2,13 +2,27 @@ import { animate, easeInOut, type Easing } from '@website-tour/animation'
 import type { Rect } from '@website-tour/geometry'
 import { createLayer, svg } from '@website-tour/shared'
 
+/** Appearance, interaction, and transition settings for a viewport mask. */
 export interface MaskOptions {
+  /** Backdrop fill color. Defaults to `rgba(15, 22, 45, .62)`. */
   color?: string
+  /** SVG stroke around the cutout. Defaults to `#fff`. Use `none` to hide the outline. */
   ring?: string
+  /** Corner radius in px, capped at half the shorter side. Defaults to 12. */
   radius?: number
+  /**
+   * Let pointer input pass through the cutout once it settles. Defaults to `false`.
+   * In a tour, this also includes the target in the Tab order.
+   */
   allowInteraction?: boolean
+  /**
+   * Delay in ms before moving the cutout. Defaults to 0 standalone.
+   * A tour waits 60 ms by default when animating toward a target.
+   */
   delay?: number
+  /** Transition duration in ms. Defaults to 320 for a target or 480 when closing the cutout. */
   duration?: number
+  /** Maps transition progress to the cutout position and size. Defaults to `easeInOut`. */
   easing?: Easing
 }
 
@@ -36,7 +50,12 @@ function roundedRect({ x, y, width: w, height: h }: Rect, radius: number) {
   ].join(' ')
 }
 
-/** 镂空部分和描边共享同一条路径，无须改动目标元素的层级。 */
+/**
+ * Mount an SVG backdrop with an optional cutout. Call `update()` to paint the initial state.
+ * @param container - Element that will contain the fixed SVG layer.
+ * @param onBackdrop - Called when the user clicks the shaded area outside the cutout.
+ * @returns The mask layer and methods for drawing, animating, and removing it.
+ */
 export function createMask(container: HTMLElement, onBackdrop?: () => void) {
   const element = createLayer('mask')
   const shade = svg('path', { 'fill-rule': 'evenodd', 'pointer-events': 'fill' })
@@ -45,7 +64,7 @@ export function createMask(container: HTMLElement, onBackdrop?: () => void) {
   container.append(element)
   shade.onclick = () => onBackdrop?.()
 
-  // undefined 表示首次绘制，null 表示当前是完整遮罩。
+  // Undefined marks an unpainted mask. Null represents a full backdrop.
   let current: Rect | null | undefined
   let stop: (() => void) | undefined
 
@@ -74,7 +93,7 @@ export function createMask(container: HTMLElement, onBackdrop?: () => void) {
     applyStyle(options)
   }
 
-  /** 新过渡从上一帧的实际位置开始。无高亮时，矩形收拢为视口中心的一个点。 */
+  // The first paint and unchanged bounds complete synchronously.
   function transitionTo(
     target: Rect | null, options: MaskOptions = {}, onFinish?: () => void, readTarget?: () => Rect,
   ) {
@@ -93,7 +112,7 @@ export function createMask(container: HTMLElement, onBackdrop?: () => void) {
     if (options.delay) drawPath(from, radius)
     let finished = false
     const cancel = animate(duration, progress => {
-      // 起点和动画进度保持不变，滚动时只更新终点。
+      // Keep the original start and progress while tracking a moving destination.
       const destination = readTarget?.() ?? target
       if (progress === 1) {
         finished = true
@@ -108,16 +127,30 @@ export function createMask(container: HTMLElement, onBackdrop?: () => void) {
       const t = Math.max(0, Math.min(1, easing(progress)))
       drawPath(interpolateRect(start, end, t), radius)
     }, undefined, options.delay)
-    // 即时完成时，回调可能已经开始了下一次过渡。
+    // An immediate completion callback may already have started another transition.
     if (!finished) stop = cancel
   }
 
   return {
+    /** SVG layer containing the backdrop and cutout outline. */
     element,
-    /** 当前画面上的矩形，包括过渡中的中间帧。 */
+    /** Cutout bounds for the current frame, or `null` when no cutout is visible. */
     get current() { return current ?? null },
+    /**
+     * Cancel any transition and paint immediately.
+     * @param target - Viewport bounds of the cutout, or `null` for a full backdrop.
+     * @param options - Fill, outline, radius, and interaction settings.
+     */
     update,
+    /**
+     * Animate from the current frame. The first paint is immediate.
+     * @param target - Destination bounds, or `null` to shrink the cutout to the viewport center.
+     * @param options - Appearance and timing for this transition.
+     * @param onFinish - Called on completion, including immediate updates. Cancellation skips it.
+     * @param readTarget - Optional per-frame measurement of a moving destination.
+     */
     transitionTo,
+    /** Stop the transition, detach the click handler, and remove the SVG layer. */
     destroy() {
       stop?.()
       shade.onclick = null

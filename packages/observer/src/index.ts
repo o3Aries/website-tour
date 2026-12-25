@@ -1,12 +1,21 @@
 import type { Rect, Size } from '@website-tour/geometry'
 
+/** Viewport measurements used to position the tour layers, in CSS px. */
 export interface Layout {
+  /** Target bounds relative to the viewport, or `null` for a centered step. */
   target: Rect | null
+  /** Measured size of the popover. */
   box: Size
+  /** Visible width and height of the document viewport. */
   viewport: Size
 }
 
-/** 目标首次进入可见区域时触发一次，裁剪范围包含嵌套滚动容器。 */
+/**
+ * Report the first intersection with the viewport, accounting for clipping by scroll containers.
+ * @param target - Element to watch.
+ * @param enter - Called once when the connected target intersects. Requires `IntersectionObserver`.
+ * @returns A stop function. Without `IntersectionObserver`, observation is a no-op.
+ */
 export function observeEntry(target: Element, enter: () => void) {
   if (typeof IntersectionObserver === 'undefined') return () => {}
   let active = true
@@ -23,8 +32,14 @@ export function observeEntry(target: Element, enter: () => void) {
   return stop
 }
 
+/**
+ * Read the current layout without starting an observer.
+ * @param target - Element to measure, or `null` for a centered step.
+ * @param popover - Mounted panel to measure.
+ * @returns A snapshot in viewport coordinates.
+ */
 export function measure(target: Element | null, popover: HTMLElement): Layout {
-  // 兼容模式下 html.clientHeight 可能是整页高度，视口尺寸由 body 提供。
+  // In quirks mode, the body reports the viewport height while html can span the whole page.
   const root = document.compatMode === 'BackCompat' ? document.body : document.documentElement
   return {
     target: target?.getBoundingClientRect() ?? null,
@@ -44,7 +59,13 @@ function layoutChanged(previous: Layout, next: Layout) {
     sizeChanged(previous.box, next.box) || sizeChanged(previous.viewport, next.viewport)
 }
 
-/** 只在引导显示时读取两个矩形，也能跟随嵌套滚动和 transform 动画。 */
+/**
+ * Check the layout on each animation frame, including nested scrolls and CSS transforms.
+ * @param target - Element to track, or `null` to watch only the panel and viewport sizes.
+ * @param popover - Mounted panel whose size affects placement.
+ * @param update - Called after a layout change or when the target is detached.
+ * @returns A function that cancels further checks.
+ */
 export function observeLayout(target: Element | null, popover: HTMLElement, update: (layout: Layout) => void) {
   let previous = measure(target, popover)
   let frame = requestAnimationFrame(tick)
