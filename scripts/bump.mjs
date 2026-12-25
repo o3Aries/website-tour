@@ -1,13 +1,39 @@
+/**
+ * Update selected package versions from the workspace root.
+ * Interactive mode previews changes and asks for confirmation. Passing a version
+ * writes immediately unless --dry-run is set. Omitting package names in that
+ * mode selects every child package. This command never publishes or tags Git.
+ *
+ * @example pnpm bump
+ * @example pnpm bump patch arrow core --dry-run
+ * @example pnpm bump prerelease arrow --preid beta --dry-run
+ */
 import { execFileSync } from 'node:child_process'
 import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { packages, pickPackages, selectPackages } from './workspace.mjs'
 
-const usage = `pnpm bump                                     交互选择包和版本
-pnpm bump patch arrow core --dry-run          预览两个包的升级
-pnpm bump 0.2.0 mask                          指定单个包的版本
-pnpm bump patch                               升级全部子包`
+const usage = `在仓库根目录运行 pnpm bump [版本或升级类型] [包名...] [选项]
 
+  pnpm bump                                          交互选包，默认 patch，预览后确认
+  pnpm bump patch arrow core --dry-run               预览两个包的补丁版本
+  pnpm bump 0.2.0 mask                               将 mask 改为 0.2.0
+  pnpm bump prerelease arrow --preid beta --dry-run  预览 beta 预发布版本
+  pnpm bump minor                                    所有子包升级次版本
+
+可用 patch、minor、major、prerelease 或具体版本号。--preid 指定预发布标识。
+包名支持短名和全名，例如 core 或 @website-tour/core。交互时可输入编号或 all。
+指定版本后会直接写入，省略包名会更新全部子包。加 --dry-run 只预览。
+不会提交 Git、创建标签或发布到 npm。用 -h 或 --help 查看帮助。`
+
+/**
+ * Run pnpm version once for the selected workspace packages.
+ * @param {string[]} names Full package names used as exact pnpm filters.
+ * @param {string} version An explicit version or an increment such as "patch".
+ * @param {object} options Parsed command-line options.
+ * @param {string} [options.preid] Prerelease identifier, e.g. "beta".
+ * @param {boolean} [preview] Pass true to print the plan without writing files.
+ */
 function bump(names, version, options, preview) {
   if (!version || version.startsWith('-')) throw new Error('请提供有效的版本号或升级类型。')
   const filters = names.flatMap(name => ['--filter', name])
@@ -17,6 +43,7 @@ function bump(names, version, options, preview) {
   execFileSync('pnpm', args, { stdio: 'inherit' })
 }
 
+/** Use the supplied version directly or prompt for a selection and a version. */
 async function main() {
   const { values, positionals: [version, ...names] } = parseArgs({
     allowPositionals: true,

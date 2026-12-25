@@ -133,11 +133,23 @@ pnpm release core --tag beta      # 使用 beta 标签
 pnpm release --all --stage-only   # 上传暂存包，留到 npm 网页审批
 ```
 
-脚本会运行单元测试、类型检查和构建，再查询 npm，跳过已发布的版本。如果选中的包依赖尚未发布的工作区版本，脚本会提示补选。预发布版本请显式指定 `--tag beta` 等标签，正式版默认使用 `latest`。
+默认发布前，脚本会先用 `pnpm whoami` 显示当前 npm 账号。预览和仅暂存模式跳过这项检查，以兼容仅对作用域生效的登录配置。脚本会运行单元测试、类型检查和构建，再查询 npm，跳过已发布的版本。如果选中的包依赖尚未发布的工作区版本，脚本会提示补选。预发布版本请显式指定 `--tag beta` 等标签，正式版默认使用 `latest`。
 
 核对包名、版本和标签后输入 `y` 才会上传，直接回车取消。默认只审批本次上传返回的暂存编号，审批通过的版本会公开发布。[pnpm 批量审批](https://pnpm.io/cli/stage)会尝试复用本次双重认证，过期时可能需要再次验证。
 
 使用 `--stage-only` 后，在 npm 的 **Staged Packages** 页面选择对应版本并批量审批。首次暂存全新包名时，npm 会创建公开的占位版本，详见 [npm 暂存发布说明](https://docs.npmjs.com/staged-publishing/)。如果流程中断，先运行 `pnpm stage list --registry=https://registry.npmjs.org/` 核对待审版本，再决定是否继续审批。
+
+### 暂存时收到 401 Unauthorized
+
+在发布用的终端进入项目根目录，用项目指定的 pnpm 重新登录并检查待审列表。
+
+```sh
+pnpm login --registry=https://registry.npmjs.org/
+pnpm whoami --registry=https://registry.npmjs.org/
+pnpm stage list --registry=https://registry.npmjs.org/
+```
+
+确认账号有对应包的发布权限。已经暂存的版本可直接审批，剩余版本再用 `pnpm release` 选择发布。预览成功只表示能读取版本信息。暂存阶段的 401 无需修改版本号或关闭双重认证。
 
 ## 许可证
 

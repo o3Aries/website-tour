@@ -1,20 +1,62 @@
+/**
+ * Publish existing workspace versions to the public npm registry.
+ * Run from the workspace root after updating versions with pnpm bump.
+ * Confirm the preview to upload the packages. By default pnpm then approves
+ * this batch. Use --stage-only to review and approve the uploads later.
+ *
+ * @example pnpm release
+ * @example pnpm release --dry-run
+ * @example pnpm release arrow core --stage-only
+ * @example pnpm release arrow --tag beta
+ */
 import { execFileSync } from 'node:child_process'
 import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { packages, pickPackages, selectPackages } from './workspace.mjs'
 
 const registry = 'https://registry.npmjs.org/'
-const usage = `pnpm release                           交互选包，确认后暂存并批量审批
-pnpm release --dry-run                 预览全部子包，不上传
-pnpm release arrow core --dry-run      预览选中的包，不上传
-pnpm release --all                     选择全部子包，跳过已发布的版本
-pnpm release arrow core --stage-only   仅暂存，稍后在 npm 审批
-pnpm release core --tag beta           指定发布标签，默认 latest`
+const login = `pnpm login --registry=${registry}`
+const usage = `在仓库根目录运行 pnpm release [包名... | --all] [选项]
 
+  pnpm release                           交互选包，支持编号、包名或 all
+  pnpm release --dry-run                 预览全部子包，不上传
+  pnpm release arrow core --dry-run      只预览 arrow 和 core
+  pnpm release --all                     选择全部子包，跳过已发布的版本
+  pnpm release arrow core --stage-only   确认后上传暂存包，稍后手动审批
+  pnpm release arrow --tag beta          用 beta 标签发布预发布版本
+
+使用各包当前版本，默认标签为 latest。预发布版本请用 --tag 指定其他标签。
+预览也会运行测试、构建并查询 npm。上传前需输入 y，直接回车取消。
+默认批量审批本次上传的版本，审批通过后公开发布。用 -h 或 --help 查看帮助。
+登录 npm 可运行 ${login}`
+
+/**
+ * Let pnpm use the terminal directly for progress and authentication prompts.
+ * @param {...string} args The pnpm subcommand and its arguments.
+ */
 function run(...args) {
   execFileSync('pnpm', args, { stdio: 'inherit' })
 }
 
+/** Show the registry identity before building. Package write access is checked on upload. */
+function checkLogin() {
+  console.log('正在检查 npm 发布账号…')
+  try {
+    run('whoami', '--registry', registry)
+  } catch {
+    throw new Error(`无法确认 npm 登录状态，已停止，未上传。若未登录或登录已过期，请在项目根目录执行 ${login}`)
+  }
+}
+
+/**
+ * Ask pnpm for a release plan or upload the confirmed batch to npm staging.
+ * @param {string[]} names Full names of the selected packages.
+ * @param {string} tag npm distribution tag, defaulting to "latest" in the CLI.
+ * @param {object} [options] Staging options.
+ * @param {boolean} [options.preview=false] Include dependencies and skip uploads when true.
+ * @returns {Record<string, { id: string, name: string, version: string, stageId?: string }>}
+ *   Entries keyed by package name. Only uploaded versions have a stage ID.
+ */
 function stage(names, tag, { preview = false } = {}) {
   // Include dependencies in the preview only. Never upload an unselected dependency.
   const filters = names.flatMap(name => ['--filter', preview ? name + '...' : name])
@@ -22,14 +64,24 @@ function stage(names, tag, { preview = false } = {}) {
     '--registry', registry, '--json', '--reporter=silent']
   if (preview) args.push('--dry-run', '--no-git-checks')
   try {
-    const output = execFileSync('pnpm', args, { encoding: 'utf8', stdio: ['inherit', 'pipe', 'inherit'] })
+    const output = execFileSync('pnpm', args, { encoding: 'utf8', stdio: ['inherit', 'pipe', 'pipe'] })
     return JSON.parse(output)
   } catch (error) {
-    if (error.stdout) console.error(error.stdout.trim())
-    throw error
+    if (error.status == null) throw error
+    const details = [error.stderr, error.stdout].filter(Boolean).join('\n').trim()
+    if (details) console.error(details)
+    if (/\b401\b|Unauthorized/i.test(details)) {
+      throw new Error(`npm 拒绝了当前凭据。请执行 ${login}，并确认账号对所选包有发布权限。`)
+    }
+    throw new Error(preview ? '检查待发布版本失败。' : '暂存失败，未进行自动审批。')
   }
 }
 
+/**
+ * Stop before upload if a required workspace version is missing from the batch.
+ * @param {Record<string, { id: string }>} plan Unpublished versions, including dependencies.
+ * @param {typeof packages} targets Selected packages that still need publishing.
+ */
 function checkDependencies(plan, targets) {
   const selected = new Set(targets.map(pkg => pkg.name))
   const missing = new Set()
@@ -41,6 +93,7 @@ function checkDependencies(plan, targets) {
   if (missing.size) throw new Error(`还有未发布的工作区依赖，请一起选择或先发布：${[...missing].join(', ')}`)
 }
 
+/** Validate the selection, preview the release and request confirmation before staging. */
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -71,6 +124,8 @@ async function main() {
     const selected = packages.filter(pkg => names.includes(pkg.name))
     if (selected.some(pkg => pkg.private)) throw new Error('选中了 private 子包，已停止发布。')
 
+    // Scope-only credentials can stage packages even when registry-wide whoami fails.
+    if (!preview && !stageOnly) checkLogin()
     run('test:all')
     run('build')
     console.log('正在检查 npm 上的版本…')
